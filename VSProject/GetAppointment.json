@@ -1,0 +1,109 @@
+{
+	"id": "xYzABC",
+	"employeeId": "mNoPQr",
+	"requesterEmployeeId": "3QrS3t",
+	"schedulerEmployeeId": "zr1BCA",
+	"DOTId": "F01Dy3",
+	"authorizationNumber": 1,
+	"isProviderAuthorization": true,
+	"isEmployerAuthorization": false,
+	"protocols": [
+		{
+			"protocolId": "123ABC",
+			"protocolItems": [
+				{
+					"protocolItemId": "REmA0k",
+					"itemStatus": 1,
+					"billingReasonId": 2,
+					"isPayToClinic": false,
+					"isChargeToCustomer": true
+				}
+			]
+		},
+		{
+			"protocolId": "567DEF",
+			"protocolItems": [
+				{
+					"protocolItemId": "XyZ1Ab",
+					"billingReasonId": 3,
+					"isPayToClinic": true,
+					"isChargeToCustomer": true
+				},
+				{
+					"itemId": "1CdEfg",
+					"billingReasonId": 4,
+					"isPayToClinic": false,
+					"isChargeToCustomer": false
+				}
+			]
+		}
+	],
+	"isLinkRequired": true,
+	"linkedAppointments": [
+		{
+			"linkedAppointmentId": "zRaBc1",
+			"linkedReasonId": 3
+		},
+		{
+			"linkedAppointmentId": "Abc123",
+			"linkedReasonId": 2
+		},
+		{
+			"linkedAppointmentId": "r32Dda",
+			"linkedReasonId": 1
+		}
+	],
+	"providerId": "FgHI2j",
+	"preferredTimes": [
+		{
+			"startTime": "15:30:00.000Z",
+			"endTime": "18:30:00.000Z",
+			"days": [
+				{ "day": "Monday" },
+				{ "day": "Tuesday" },
+				{ "day": "Wendseday" }
+			]
+		},
+		{
+			"startTime": "15:30:00.000Z",
+			"endTime": "18:30:00.000Z",
+			"days": [
+				{ "day": "Monday" },
+				{ "day": "Tuesday"},
+				{ "day": "Wendseday"}
+			]
+		}
+	],
+	"dateTimeOfVisit": "2021-04-23 18:25:43.511Z",
+	"expectedDuration": "Long Time",
+	"primaryStatus": 2,
+	"secondaryStatus": 3,
+	"tertiaryStatus": 0,
+	"flags": [
+		{
+			"flagId": "WWr12D",
+			"isFlagValue": true
+		},
+		{
+			"flagId": "Zr2FS",
+			"isFlagValue": true
+		}
+	],
+	"isWalkIn": true,
+	"PONumber": "123ABC-DateTime-SomeBigCompany-123",
+	"costCenter": "Big Bills Burgers",
+	"contractNumber": "8900-TexasBigDealCompany-Something123",
+	"projectNumber": "ABCPeople-COMPANY-123_44",
+	"authorizer": "Authorizer-Big-Deal_00_123",
+	"medicalNotes": [
+		{
+			"medicalNoteId": "rNoPq1"
+		},
+		{
+			"medicalNoteId": "rNoPq1"
+		}
+	],
+	"isEnabled": true,
+	"modifiedBy": "tmin",
+	"modifiedDateTime": "2021-04-23T18:25:43.511Z"
+}

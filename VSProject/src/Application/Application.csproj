@@ -1,0 +1,42 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>WorkCare.Appointment.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Commands\Create\**" />
+    <Compile Remove="Commands\Delete\**" />
+    <Compile Remove="Commands\DeltaUpdate\**" />
+    <Compile Remove="Commands\Update\**" />
+    <Compile Remove="Queries\GetAll\**" />
+    <Compile Remove="Queries\GetbyId\**" />
+    <EmbeddedResource Remove="Commands\Create\**" />
+    <EmbeddedResource Remove="Commands\Delete\**" />
+    <EmbeddedResource Remove="Commands\DeltaUpdate\**" />
+    <EmbeddedResource Remove="Commands\Update\**" />
+    <EmbeddedResource Remove="Queries\GetAll\**" />
+    <EmbeddedResource Remove="Queries\GetbyId\**" />
+    <None Remove="Commands\Create\**" />
+    <None Remove="Commands\Delete\**" />
+    <None Remove="Commands\DeltaUpdate\**" />
+    <None Remove="Commands\Update\**" />
+    <None Remove="Queries\GetAll\**" />
+    <None Remove="Queries\GetbyId\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Amazon.Lambda.APIGatewayEvents" Version="2.6.0" />
+    <PackageReference Include="CSharpFunctionalExtensions" Version="2.40.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.0-preview.7.23375.6" />
+    <PackageReference Include="NodaTime" Version="3.1.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Domain\Domain.csproj" />
+  </ItemGroup>
+
+</Project>

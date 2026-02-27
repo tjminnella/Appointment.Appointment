@@ -1,0 +1,108 @@
+{
+  "employeeId": "mNoPQr",
+  "requesterEmployeeId": "3QrS3t",
+  "schedulerEmployeeId": "zr1BCA",
+  "DOTId": "F01Dy3",
+  "isProviderAuthorization": true,
+  "isEmployerAuthorization": false,
+  "visitReasonId": 2,
+  "protocols": [
+    {
+      "protocolId": "XyZ1Ab",
+      "protocolItems": [
+        {
+          "itemId": "XyZ1Ab",
+          "billingReasonId": 1,
+          "isPayToClinic": true,
+          "isChargeToCustomer": true
+        },
+        {
+          "itemId": "1CdEfg",
+          "billingReasonId": 2,
+          "isPayToClinic": true,
+          "isChargeToCustomer": false
+        }
+      ]
+    },
+    {
+      "protocolId": "1CdEfg",
+      "protocolItems": [
+        {
+          "protocolProtocolItemId": "XyZ1Ab",
+          "billingReasonId": 3,
+          "isPayToClinic": true,
+          "isChargeToCustomer": true
+        },
+        {
+          "itemId": "1CdEfg",
+          "billingReasonId": 4,
+          "isPayToClinic": true,
+          "isChargeToCustomer": true
+        }
+      ]
+    }
+  ],
+  "linkedAppointments": [
+    {
+      "linkedAppointmentId": "Abc123",
+      "linkedReasonId": 1
+    },
+    {
+      "linkedAppointmentId": "3deEeq",
+      "linkedReasonId": 2
+    },
+    {
+      "linkedAppointmentId": "RNz32D",
+      "linkedReasonId": 3
+    }
+  ],
+  "providerId": "FgHI2j",
+  "preferredTimes": [
+    {
+      "startTime": "Saturday 08:00",
+      "endTime": "Saturday 10:00",
+      "days": [
+        { "day": "Monday" },
+        { "day": "Tuesday" },
+        { "day": "Friday" }
+      ]
+    },
+    {
+      "startTime": "Friday 12:30",
+      "endTime": "Friday 14:30",
+      "days": [
+        { "day": "Monday" },
+        { "day": "Tuesday" }
+      ]
+    }
+  ],
+  "dateTimeOfVisit": "2021-04-23 18:25:43.511Z",
+  "expectedDuration": "Short Time",
+  "primaryStatus": 5,
+  "secondaryStatus": 3,
+  "tertiaryStatus": 0,
+  "flags": [
+    {
+      "flagId": "WWr12D",
+      "isFlagValue": true
+    },
+    {
+      "flagId": "Zr2FS",
+      "isFlagValue": true
+    }
+  ],
+  "isWalkIn": true,
+  "PONumber": "123ABC-DateTime-SomeBigCompany-123",
+  "costCenter": "Big Bills Burgers",
+  "contractNumber": "8900-TexasBigDealCompany-Something123",
+  "projectNumber": "ABCPeople-COMPANY-123_44",
+  "authorizer": "Authorizer-Big-Deal_00_123",
+  "medicalNoteIds": [
+    {
+      "medicalNoteId": "rNoPq1"
+    },
+    {
+      "medicalNoteId": "rNoPq1"
+    }
+  ]
+}

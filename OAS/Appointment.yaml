@@ -1,0 +1,2767 @@
+openapi: 3.1.0
+x-stoplight:
+  id: j4sy9el0kstr9
+info:
+  title: Appointments
+  version: '1.0'
+  contact:
+    name: Tom Minnella
+    email: thomas.minnella@workcare.com
+    url: 'http://workcare.com'
+  description: |-
+    An Appointment is a whole process, starting with when a WorkCare employee receives request for scheduling someone for protocols which are due..
+    An Appointment can also be scheduled and managed by an ER admin
+
+    Key Attributes:
+    Appointments can include one or more protocols, and only some items from each protocol (not necessarily all items)
+    Each appointment is related to a single Provider, and a single visit datetime for that Provider
+    Each appointment has one or more clearances
+
+    Fields for Appointment
+    1. Employee ID (Reference field - Required field)
+    2. Requester EE ID (whoever is logged in
+    3. Scheduler EE ID(who is scheduling the service - could work care internal employee or ER/EE - the user who will be 4. logged in and scheduling the appointment ) (optional)
+    5. Protocol (IDs) (Reference field - Required field - user will select protocols on the user interface - either will display to them as a service due or will be something they select - multiple protocols can be ordered: for example, I may order an exam protocol and a drug screen protocol)
+    List of Item IDs which are exams, tests. etc. to be included in this appointment.  This list should be related to the relevant Protocol ID
+    6. Provider ID (Optional Reference field - this would be a Provider ID selected by employee/requester - optional field)
+    7. Preferred Days of Week (Monday, Tuesday, Wednesday...) (optional) (can multi-select)
+    8. Preferred Time of Day (display Hours) (optional) (can multi-select - need to consider time zone developer can ignore this part - EE login time zone will be considered)
+    Scheduled Date and Time of Appointment (Optional field - Date and Time of Visit)
+    9. Primary Status (Required) (this is a set list, not free text. All visit requests default to the scheduling status Appointment Requested)
+    10. Secondary status. Each secondary status is related to a single primary status and only has meaning for that primary status
+    11. Tertiary status (placeholder)
+    12. Flags (see below)
+    13. Walk-in (Optional field - true/false. default value is false)
+    14. PO number (Text field - Optional field)
+    15. Cost Center (Text field - Optional field)
+    16. Contract number (Text field - Optional field)
+    17. Project number (Text field - Optional field)
+    18. Authorizer (Text field - Optional field)
+    19. Associated notes (use the Notes service) (Optional)
+
+    Track the dates for every status change/progression.  So for example, the date when the appt was requested, the date when it was scheduled.
+
+    ** Primary Status Progression **
+    Appointment Requested
+    Scheduling in Progress
+    Scheduled
+    Pending visit to provider
+    Visit complete
+    Pending provider results
+    Provider results received
+    Pending physician review
+    Clearances issued
+    Cancelled
+
+    ** Secondary Status Progressions **
+    Secondary Status for Scheduling in Progress
+    Not applicable
+    First Outreach
+    Second Outreach
+    Third Outreach
+    Secondary Status for Cancelled
+    Cancelled
+    No show
+    Rescheduled
+
+    ** Flags **
+    There are potentially many flags for an appointment, generally indications that something has or has not happened.  For now these can exist at the top level with no relationship to status, but we may create that relationship later
+    Pending drug screen results
+    Pending x-ray results
+    Pending audiogram results
+
+    ** Open Questions **
+    How do we know when to send this data to Sage for billing?
+  license:
+    name: Proprietary
+    url: 'https://www.workmatters.io/license.md'
+  summary: ' A appointment is the client specific template is set of exams, test, labs as per the client specific requirements.  A appointment is a set of predetermined components that are required to an employee’s ability to perform the essential functions of the job and/or detect and monitor potential health effects from hazardous chemical or physical exposures in the workplace to enable early treatment or other steps to protect employee health.  It can be reusable. OHM - Appointment is an encounter. scope of work. Oncourse - Exam appointment. Drug and alcohol, exam as part of their program. services fall under client requirement.  A appointment will result in a single clearance  A appointment will almost always be satisfied at a single facility'
+servers:
+  - url: 'https://api.ridley.workmatters.io/us/appointment/v1'
+    description: Development
+  - url: 'https://api.ganon.workmatters.io/us/appointment/v1'
+    description: QA
+  - url: 'https://api.sephiroth.workmatters.io/us/appointment/v1'
+    description: UserTest
+  - url: 'https://api.workmatters.io/us/appointment/v1'
+    description: Production
+paths:
+  /appointments:
+    get:
+      summary: Search for a Appointment(s)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                x-examples:
+                  example-1:
+                    hasMoreRecords: 'false'
+                    data:
+                      - id: xYzABC
+                        employeeId: mNoPQr
+                        requesterEmployeeId: 3QrS3t
+                        schedulerEmployeeId: zr1BCA
+                        providerId: FgHI2j
+                        dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                        primaryStatus: 5
+                        secondaryStatus: 3
+                        tertiaryStatus: 0
+                        isWalkIn: true
+                        PONumber: 123ABC-DateTime-SomeBigCompany-123
+                        costCenter: Big Bills Burgers
+                        contractNumber: 8900-TexasBigDealCompany-Something123
+                        projectNumber: ABCPeople-COMPANY-123_44
+                        authorizer: Authorizer-Big-Deal_00_123
+                        isEnabled: true
+                        modifiedBy: tmin
+                        modifiedDateTime: '2021-04-23T18:25:43.511Z'
+                      - id: xYzABC
+                        employeeId: mNoPQr
+                        requesterEmployeeId: 3QrS3t
+                        schedulerEmployeeId: zr1BCA
+                        providerId: FgHI2j
+                        dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                        primaryStatus: 5
+                        secondaryStatus: 3
+                        tertiaryStatus: 0
+                        isWalkIn: true
+                        PONumber: 123ABC-DateTime-SomeBigCompany-123
+                        costCenter: Big Bills Burgers
+                        contractNumber: 8900-TexasBigDealCompany-Something123
+                        projectNumber: ABCPeople-COMPANY-123_44
+                        authorizer: Authorizer-Big-Deal_00_123
+                        isEnabled: true
+                        modifiedBy: tmin
+                        modifiedDateTime: '2021-04-23T18:25:43.511Z'
+                      - id: xYzABC
+                        employeeId: mNoPQr
+                        requesterEmployeeId: 3QrS3t
+                        schedulerEmployeeId: zr1BCA
+                        providerId: FgHI2j
+                        dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                        primaryStatus: 5
+                        secondaryStatus: 3
+                        tertiaryStatus: 0
+                        isWalkIn: true
+                        PONumber: 123ABC-DateTime-SomeBigCompany-123
+                        costCenter: Big Bills Burgers
+                        contractNumber: 8900-TexasBigDealCompany-Something123
+                        projectNumber: ABCPeople-COMPANY-123_44
+                        authorizer: Authorizer-Big-Deal_00_123
+                        isEnabled: true
+                        modifiedBy: tmin
+                        modifiedDateTime: '2021-04-23T18:25:43.511Z'
+                properties:
+                  hasMoreRecords:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        employeeId:
+                          type: string
+                        requesterEmployeeId:
+                          type: string
+                        schedulerEmployeeId:
+                          type: string
+                        DOTId:
+                          type: string
+                        visitReasonId:
+                          type: integer
+                          description: |-
+                            ('1', 'Dilutes'
+                            ('2', 'Child Appointment'
+                            ('3', 'On Boarding'
+                            ('4', 'Incendent'
+                            ('5', 'Protocol'
+                            ('6', 'Employer Requested'
+                            ('7', 'Employee Requested'
+                        providerId:
+                          type: string
+                        isLinkedVisit:
+                          type: boolean
+                          description: 'Does the this appointment have other appointments associated with it, programatically set'
+                        dateTimeOfVisit:
+                          type: string
+                        expectedDuration:
+                          type: string
+                        primaryStatus:
+                          type: integer
+                          description: |-
+                            (1, 'Appointment Requested'),
+                            (2, 'Scheduling in Progress'),
+                            (3, 'Scheduled'),
+                            (4, 'Pending visit to provider'),
+                            (5, 'Visit complete'),
+                            (6, 'Pending provider results'),
+                            (7, 'Provider results received'),
+                            (8, 'Pending physician review'),
+                            (9, 'Clearances issued'),
+                            (10,'Cancelled')
+                        secondaryStatus:
+                          type: integer
+                          description: |-
+                            (1,'Scheduling in Progress','Not applicable'),
+                            (2,'Scheduling in Progress','First Outreach'),
+                            (3,'Scheduling in Progress','Second Outreach'),
+                            (4,'Scheduling in Progress','Third Outreach'),
+                            (2,'Cancelled','Cancelled'),
+                            (3,'Cancelled','No Show'),
+                            (4,'Cancelled','Rescheduled')
+                        tertiaryStatus:
+                          type: integer
+                        isWalkIn:
+                          type: boolean
+                        PONumber:
+                          type: string
+                        costCenter:
+                          type: string
+                        contractNumber:
+                          type: string
+                        projectNumber:
+                          type: string
+                        authorizer:
+                          type: string
+                        isEnabled:
+                          type: boolean
+                        modifiedBy:
+                          type: string
+                        modifiedDateTime:
+                          type: string
+                      required:
+                        - employeeId
+                        - visitReasonId
+                        - primaryStatus
+              examples:
+                Example-GetAllResponse:
+                  value:
+                    id: xYzABC
+                    employeeId: mNoPQr
+                    requesterEmployeeId: 3QrS3t
+                    schedulerEmployeeId: zr1BCA
+                    DOTId: F01Dy3
+                    visitReasonId: 1
+                    protocols:
+                      - protocolId: 123ABC
+                        protocolItems:
+                          - protocolItemId: REmA0k
+                            itemStatus: 1
+                            billingReasonId: 2
+                            isPayToClinic: false
+                            isChargeToCustomer: true
+                      - protocolId: 567DEF
+                        protocolItems:
+                          - protocolItemId: XyZ1Ab
+                            billingReasonId: 3
+                            isPayToClinic: true
+                            isChargeToCustomer: true
+                          - itemId: 1CdEfg
+                            billingReasonId: 4
+                            isPayToClinic: false
+                            isChargeToCustomer: false
+                    isLinkedAppointment: true
+                    linkedAppointments:
+                      - appointmentLinkId: ZZR123
+                        appointmentId: Abc123
+                        employeeId: mNoPQr
+                        visitReasonId: 1
+                        dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                      - appointmentLinkId: ZZR123
+                        appointmentId: ZyAb12
+                        employeeId: mNoPQr
+                        appointmentReasonId: 2
+                        dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                      - appointmentLinkId: ZZR123
+                        appointmentId: bZZ3D3
+                        employeeId: mNoPQr
+                        appointmentReasonId: 3
+                        dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                    providerId: FgHI2j
+                    preferredDays:
+                      - day: Monday
+                        action: delete
+                      - day: Tuesday
+                      - day: Friday
+                    preferredTimes:
+                      - dayTime: 'Saturday 10:00'
+                      - dayTime: 'Friday 14:30'
+                      - dayTime: 'Tuesday 22:00'
+                    dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                    expectedDuration: Long Time
+                    primaryStatus: 5
+                    secondaryStatus: 3
+                    tertiaryStatus: 0
+                    flags:
+                      - flagId: WWr12D
+                        isFlagValue: true
+                      - flagId: Zr2FS
+                        isFlagValue: true
+                    isWalkIn: true
+                    PONumber: 123ABC-DateTime-SomeBigCompany-123
+                    costCenter: Big Bills Burgers
+                    contractNumber: 8900-TexasBigDealCompany-Something123
+                    projectNumber: ABCPeople-COMPANY-123_44
+                    authorizer: Authorizer-Big-Deal_00_123
+                    medicalNotes:
+                      - medicalNoteId: rNoPq1
+                      - medicalNoteId: rNoPq1
+                    isEnabled: 'true'
+                    modifiedBy: tmin
+                    modifiedDateTime: '2021-04-23T18:25:43.511Z'
+            application/xml:
+              schema:
+                type: object
+                properties: {}
+              examples:
+                example-1:
+                  value: {}
+        '400':
+          description: Nothing to return
+      operationId: GETALL
+      description: Fetches the appointments based on the query string params
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: querybyfreetext
+          description: Free text search by Id or Name. The value can be anywhere in the Name or Id of the Appointment. Case sensitive for the Id but not case sensitive for the name.
+          style: form
+        - schema:
+            type: integer
+            format: int32
+            default: 1
+            minimum: 1
+          in: query
+          name: pagenumber
+          description: 'The page in the result to return. Starting from 1, 1-based value.'
+          style: form
+        - schema:
+            type: integer
+            default: 20
+            format: int32
+            minimum: 1
+            maximum: 50
+          in: query
+          name: pagesize
+          description: Number of records to be returned for the specified page
+          style: form
+        - schema:
+            type: string
+            example: enabled
+            enum:
+              - enabled
+              - disabled
+              - all
+            default: enabled
+          in: query
+          name: isenabled
+          description: Fetch Appointments with a specified isEnabled value.
+          style: form
+        - schema:
+            type: string
+          in: query
+          name: querybyemployeeid
+          description: Fetch Appointments with Employee ID
+      tags:
+        - Appointment
+    parameters: []
+    post:
+      description: |-
+        An Appointment is a whole process, starting with when a WorkCare employee receives request for scheduling someone for protocols which are due..
+        An Appointment can also be scheduled and managed by an ER admin
+        Key Attributes:
+        Appointments can include one or more protocols, and only some items from each protocol (not necessarily all items)
+        Each appointment is related to a single Provider, and a single visit datetime for that Provider
+        Each appointment has one or more clearances
+        fields
+
+        Concerning protocols and appointments, you are adding a protocol to an appointment, and pulling in the protocols item you are going to handle for this appointment.  
+      summary: Create a Appointment
+      operationId: POST
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+              examples:
+                example-1:
+                  value:
+                    id: ADqXpQ
+      tags:
+        - Appointment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              x-examples:
+                example-1:
+                  employeeId: mNoPQr
+                  requesterEmployeeId: 3QrS3t
+                  schedulerEmployeeId: zr1BCA
+                  protocolIds:
+                    - protocolId: XyZ1Ab
+                      itemIds:
+                        - itemId: XyZ1Ab
+                        - itemId: 1CdEfg
+                    - protocolId: 1CdEfg
+                      itemIds:
+                        - itemId: XyZ1Ab
+                        - itemId: 1CdEfg
+                  providerId: FgHI2j
+                  preferredDays:
+                    - day: Monday
+                    - day: Tuesday
+                    - day: Friday
+                  preferredTimes:
+                    - dayTime: 'Saturday 10:00'
+                    - dayTime: 'Friday 14:30'
+                    - dayTime: 'Tuesday 22:00'
+                  dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                  expectedDuration:
+                    type: string
+                    enum:
+                      - half hour
+                      - ' one hour'
+                      - ' two hours'
+                      - ' three hours '
+                      - ' four hours '
+                      - '  five hours '
+                  primaryStatus: 5
+                  secondaryStatus: 3
+                  tertiaryStatus: 0
+                  flags:
+                    - flagId: WWr12D
+                      isFlagValue: true
+                    - flagId: Zr2FS
+                      isFlagValue: true
+                  isWalkIn: true
+                  PONumber: 123ABC-DateTime-SomeBigCompany-123
+                  costCenter: Big Bills Burgers
+                  contractNumber: 8900-TexasBigDealCompany-Something123
+                  projectNumber: ABCPeople-COMPANY-123_44
+                  authorizer: Authorizer-Big-Deal_00_123
+                  medicalNotes:
+                    - medicalNoteId: rNoPq1
+                    - medicalNoteId: rNoPq1
+              properties:
+                employeeId:
+                  type: string
+                requesterEmployeeId:
+                  type: string
+                schedulerEmployeeId:
+                  type: string
+                DOTId:
+                  type: string
+                visitReasonId:
+                  type: integer
+                  description: |-
+                    ('1', 'Dilutes
+                    ('2', 'Child Appointment'
+                    ('3', 'On Boarding'
+                    ('4', 'Incendent'
+                    ('5', 'Protocol'
+                    ('6', 'Employer Requested'
+                    ('7', 'Employee Requested
+                protocols:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      protocolId:
+                        type: string
+                        description: Foreign key from the Catalog.Protocols table.
+                      protocolItems:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            protocolItemId:
+                              type: string
+                              description: Foreign key from the Protocol Item table
+                            billingReasonId:
+                              type: integer
+                              description: |-
+                                Billing Reason Id. 
+                                (Sample Values:- 
+                                1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                                2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                                3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                                4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                                5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                                It must be an integer value.
+                              example: 1
+                            isPayToClinic:
+                              type: boolean
+                              description: |-
+                                Billing Reason Id. 
+                                (Sample Values:- 1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                                2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                                3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                                4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                                5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                                It must be an integer value.
+                              example: false
+                            isChargeToCustomer:
+                              type: boolean
+                              description: |-
+                                Billing Reason Id. 
+                                (Sample Values:- 1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                                2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                                3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                                4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                                5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                                It must be an integer value.
+                              example: true
+                    required:
+                      - protocolId
+                isLinkedAppointment:
+                  type: boolean
+                  description: If there is more then one appointment associated with e onanother.  This is system generated
+                linkedAppointments:
+                  type: array
+                  description: Linked appointments
+                  items:
+                    type: object
+                    properties:
+                      appointmentId:
+                        type: string
+                        description: 'Only one linked appointment per post allowed. Linked to a appontment group, only one groupl allowed'
+                providerId:
+                  type: string
+                preferredDays:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      day:
+                        type: string
+                        description: 'Tuesday, Friday, Saturday,Monday,Thursday,Sunday'
+                preferredTimes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      dayTime:
+                        type: string
+                        description: |-
+                          'Tuesday 20:33', 'Friday 14:18', 'Saturday 12:00
+                          ,'Monday 08:20', 'Thursday 16:32', 'Sunday 04:00'
+                dateTimeOfVisit:
+                  type: string
+                expectedDuration:
+                  type: string
+                primaryStatus:
+                  type: integer
+                  description: |-
+                    (1, 'Appointment Requested'),
+                    (2, 'Scheduling in Progress'),
+                    (3, 'Scheduled'),
+                    (4, 'Pending visit to provider'),
+                    (5, 'Visit complete'),
+                    (6, 'Pending provider results'),
+                    (7, 'Provider results received'),
+                    (8, 'Pending physician review'),
+                    (9, 'Clearances issued'),
+                    (10,'Cancelled');
+                primaryStatus - copy:
+                  type: integer
+                  description: |-
+                    (1, 'Appointment Requested'),
+                    (2, 'Scheduling in Progress'),
+                    (3, 'Scheduled'),
+                    (4, 'Pending visit to provider'),
+                    (5, 'Visit complete'),
+                    (6, 'Pending provider results'),
+                    (7, 'Provider results received'),
+                    (8, 'Pending physician review'),
+                    (9, 'Clearances issued'),
+                    (10,'Cancelled');
+                secondaryStatus:
+                  type: integer
+                  description: |-
+                    (1,'Scheduling in Progress','Not applicable'),
+                    (2,'Scheduling in Progress','First Outreach'),
+                    (3,'Scheduling in Progress','Second Outreach'),
+                    (4,'Scheduling in Progress','Third Outreach'),
+                    (2,'Cancelled','Cancelled'),
+                    (3,'Cancelled','No Show'),
+                    (4,'Cancelled','Rescheduled')
+                tertiaryStatus:
+                  type: integer
+                flags:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      isFlagValue:
+                        type: boolean
+                      flagId:
+                        type: string
+                isWalkIn:
+                  type: boolean
+                PONumber:
+                  type: string
+                costCenter:
+                  type: string
+                contractNumber:
+                  type: string
+                projectNumber:
+                  type: string
+                authorizer:
+                  type: string
+                medicalNotes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      medicalNoteId:
+                        type: string
+                        description: Foreign key in the MedicalHistory.MedicalNotes
+              required:
+                - employeeId
+                - visitReasonId
+                - protocols
+                - primaryStatus
+                - primaryStatus - copy
+            examples:
+              Example-PostRequest:
+                value:
+                  employeeId: mNoPQr
+                  requesterEmployeeId: 3QrS3t
+                  schedulerEmployeeId: zr1BCA
+                  DOTId: F01Dy3
+                  visitReasonId: 2
+                  protocols:
+                    - protocolId: XyZ1Ab
+                      protocolItems:
+                        - itemId: XyZ1Ab
+                          billingReasonId: 1
+                          isPayToClinic: true
+                          isChargeToCustomer: true
+                        - itemId: 1CdEfg
+                          billingReasonId: 2
+                          isPayToClinic: true
+                          isChargeToCustomer: false
+                    - protocolId: 1CdEfg
+                      protocolItems:
+                        - protocolProtocolItemId: XyZ1Ab
+                          billingReasonId: 3
+                          isPayToClinic: true
+                          isChargeToCustomer: true
+                        - itemId: 1CdEfg
+                          billingReasonId: 4
+                          isPayToClinic: true
+                          isChargeToCustomer: true
+                  linkedAppointments:
+                    - appointmentId: Abc123
+                  providerId: FgHI2j
+                  preferredDays:
+                    - day: Monday
+                    - day: Tuesday
+                    - day: Friday
+                  preferredTimes:
+                    - dayTime: 'Saturday 10:00'
+                    - dayTime: 'Friday 14:30'
+                    - dayTime: 'Tuesday 22:00'
+                  dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                  expectedDuration: Short Time
+                  primaryStatus: 5
+                  secondaryStatus: 3
+                  tertiaryStatus: 0
+                  flags:
+                    - flagId: WWr12D
+                      isFlagValue: true
+                    - flagId: Zr2FS
+                      isFlagValue: true
+                  isWalkIn: true
+                  PONumber: 123ABC-DateTime-SomeBigCompany-123
+                  costCenter: Big Bills Burgers
+                  contractNumber: 8900-TexasBigDealCompany-Something123
+                  projectNumber: ABCPeople-COMPANY-123_44
+                  authorizer: Authorizer-Big-Deal_00_123
+                  medicalNoteIds:
+                    - medicalNoteId: rNoPq1
+                    - medicalNoteId: rNoPq1
+          application/xml:
+            schema:
+              $ref: ''
+        description: ''
+  '/appointments/{id}':
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: appointment id
+        schema:
+          type: string
+    get:
+      summary: Retrieve a specific appointment
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                x-examples:
+                  example-1:
+                    employeeId: mNoPQr
+                    requesterEmployeeId: 3QrS3t
+                    schedulerEmployeeId: zr1BCA
+                    protocolIds:
+                      - protocolId: XyZ1Ab
+                        itemIds:
+                          - itemId: XyZ1Ab
+                          - itemId: 1CdEfg
+                      - protocolId: 1CdEfg
+                        itemIds:
+                          - itemId: XyZ1Ab
+                          - itemId: 1CdEfg
+                    providerId: FgHI2j
+                    preferredDays:
+                      - day: Monday
+                      - day: Tuesday
+                      - day: Friday
+                    preferredTimes:
+                      - dayTime: 'Saturday 10:00'
+                      - dayTime: 'Friday 14:30'
+                      - dayTime: 'Tuesday 22:00'
+                    dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                    primaryStatus: 5
+                    secondaryStatus: 3
+                    tertiaryStatus: 0
+                    flags:
+                      - flagId: WWr12D
+                        isFlagValue: 'true'
+                      - flagId: Zr2FS
+                        isFlagValue: 'true'
+                    isWalkIn: 'true'
+                    PONumber: 123ABC-DateTime-SomeBigCompany-123
+                    costCenter: Big Bills Burgers
+                    contractNumber: 8900-TexasBigDealCompany-Something123
+                    projectNumber: ABCPeople-COMPANY-123_44
+                    authorizer: Authorizer-Big-Deal_00_123
+                    medicalNotes:
+                      - medicalNoteId: rNoPq1
+                      - medicalNoteId: rNoPq1
+                properties:
+                  employeeId:
+                    type: string
+                    description: The EmployeeId is NOT verified against the Employee Table
+                  requesterEmployeeId:
+                    type: string
+                  schedulerEmployeeId:
+                    type: string
+                  DOTId:
+                    type: string
+                  visitReasonId:
+                    type: integer
+                    description: |
+                      ('1', 'Dilutes'
+                      ('2', 'Child Appointment'
+                      ('3', 'On Boarding'
+                      ('4', 'Incendent'
+                      ('5', 'Protocol'
+                      ('6', 'Employer Requested'
+                      ('7', 'Employee Requested'
+                  protocols:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        protocolId:
+                          type: string
+                          description: Catalog.Protocols
+                        protocolItems:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              protocolItemId:
+                                type: string
+                              billingReasonId:
+                                type: integer
+                                description: |-
+                                  Billing Reason Id. 
+                                  (Sample Values:- 1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                                  2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                                  3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                                  4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                                  5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                                  It must be an integer value.
+                                example: 1
+                              isPayToClinic:
+                                type: boolean
+                                description: Flag indicates whether needs to pay to clinic based on item billing reason Id.
+                              isChargeToCustomer:
+                                type: boolean
+                                description: Flag indicates whether charge to customer based on item billing reason id.
+                      required:
+                        - protocolId
+                  isLinkedAppointment:
+                    type: boolean
+                  linkedAppointments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        appointmentLinkId:
+                          type: string
+                          description: common id that links all appointments together
+                        appointmentId:
+                          type: string
+                        employeeId:
+                          type: string
+                        appointmentReasonId:
+                          type: string
+                        dateTimeOfVisit:
+                          type: string
+                  providerId:
+                    type: string
+                  preferredDays:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        day:
+                          type: string
+                  preferredTimes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        dayTime:
+                          type: string
+                          description: |-
+                            'Tuesday 20:33', 'Friday 14:18', 'Saturday 12:00
+                            ,'Monday 08:20', 'Thursday 16:32', 'Sunday 04:00'
+                  dateTimeOfVisit:
+                    type: string
+                  expectedDuration:
+                    type: string
+                  primaryStatus:
+                    type: integer
+                    description: |-
+                      (1, 'Appointment Requested'),
+                      (2, 'Scheduling in Progress'),
+                      (3, 'Scheduled'),
+                      (4, 'Pending visit to provider'),
+                      (5, 'Visit complete'),
+                      (6, 'Pending provider results'),
+                      (7, 'Provider results received'),
+                      (8, 'Pending physician review'),
+                      (9, 'Clearances issued'),
+                      (10,'Cancelled');
+                  secondaryStatus:
+                    type: integer
+                    description: |-
+                      (1,'Scheduling in Progress','Not applicable'),
+                      (2,'Scheduling in Progress','First Outreach'),
+                      (3,'Scheduling in Progress','Second Outreach'),
+                      (4,'Scheduling in Progress','Third Outreach'),
+                      (2,'Cancelled','Cancelled'),
+                      (3,'Cancelled','No Show'),
+                      (4,'Cancelled','Rescheduled');
+                  tertiaryStatus:
+                    type: integer
+                  flags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        flagId:
+                          type: string
+                        isFlagValue:
+                          type: boolean
+                  isWalkIn:
+                    type: string
+                  PONumber:
+                    type: string
+                  costCenter:
+                    type: string
+                  contractNumber:
+                    type: string
+                  projectNumber:
+                    type: string
+                  authorizer:
+                    type: string
+                  medicalNotes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        medicalNoteId:
+                          type: string
+                required:
+                  - employeeId
+                  - visitReasonId
+                  - protocols
+                  - primaryStatus
+              examples:
+                Example-GetByIdResponse:
+                  value:
+                    id: xYzABC
+                    employeeId: mNoPQr
+                    requesterEmployeeId: 3QrS3t
+                    schedulerEmployeeId: zr1BCA
+                    DOTId: F01Dy3
+                    visitReasonId: 1
+                    protocols:
+                      - protocolId: 123ABC
+                        protocolItems:
+                          - protocolItemId: REmA0k
+                            itemStatus: 1
+                            billingReasonId: 2
+                            isPayToClinic: false
+                            isChargeToCustomer: true
+                      - protocolId: 567DEF
+                        protocolItems:
+                          - protocolItemId: XyZ1Ab
+                            billingReasonId: 3
+                            isPayToClinic: true
+                            isChargeToCustomer: true
+                          - itemId: 1CdEfg
+                            billingReasonId: 4
+                            isPayToClinic: false
+                            isChargeToCustomer: false
+                    isLinkedAppointment: true
+                    linkedAppointments:
+                      - appointmentLinkId: ZZR123
+                        appointmentId: Abc123
+                        employeeId: mNoPQr
+                        visitReasonId: 1
+                        dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                      - appointmentLinkId: ZZR123
+                        appointmentId: ZyAb12
+                        employeeId: mNoPQr
+                        appointmentReasonId: 2
+                        dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                      - appointmentLinkId: ZZR123
+                        appointmentId: bZZ3D3
+                        employeeId: mNoPQr
+                        appointmentReasonId: 3
+                        dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                    providerId: FgHI2j
+                    preferredDays:
+                      - day: Monday
+                        action: delete
+                      - day: Tuesday
+                      - day: Friday
+                    preferredTimes:
+                      - dayTime: 'Saturday 10:00'
+                      - dayTime: 'Friday 14:30'
+                      - dayTime: 'Tuesday 22:00'
+                    dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                    expectedDuration: Long Time
+                    primaryStatus: 5
+                    secondaryStatus: 3
+                    tertiaryStatus: 0
+                    flags:
+                      - flagId: WWr12D
+                        isFlagValue: true
+                      - flagId: Zr2FS
+                        isFlagValue: true
+                    isWalkIn: true
+                    PONumber: 123ABC-DateTime-SomeBigCompany-123
+                    costCenter: Big Bills Burgers
+                    contractNumber: 8900-TexasBigDealCompany-Something123
+                    projectNumber: ABCPeople-COMPANY-123_44
+                    authorizer: Authorizer-Big-Deal_00_123
+                    medicalNotes:
+                      - medicalNoteId: rNoPq1
+                      - medicalNoteId: rNoPq1
+                    isEnabled: 'true'
+                    modifiedBy: tmin
+                    modifiedDateTime: '2021-04-23T18:25:43.511Z'
+        '400':
+          description: Nothing to return
+      operationId: GETBYID
+      description: Fetch the Appointment based on the appointment id
+      x-internal: false
+      tags:
+        - Appointment
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: id
+          description: appointment id
+          required: true
+    delete:
+      summary: Archive a Appointment
+      operationId: DELETE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+              examples:
+                Example-Delete Response:
+                  value:
+                    id: ADqXpQ
+      description: Archive a Appointment
+      tags:
+        - Appointment
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: id
+          description: appointment id
+          required: true
+    put:
+      summary: ''
+      operationId: put-appointments-id
+      responses:
+        '200':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              x-examples:
+                example-1:
+                  id: xYzABC
+                  employeeId: mNoPQr
+                  requesterEmployeeId: 3QrS3t
+                  schedulerEmployeeId: zr1BCA
+                  protocols:
+                    - protocolId: XyZ1Ab
+                      itemIds:
+                        - itemId: XyZ1Ab
+                        - itemId: 1CdEfg
+                    - protocolId: 1CdEfg
+                      itemIds:
+                        - itemId: XyZ1Ab
+                        - itemId: 1CdEfg
+                  providerId: FgHI2j
+                  preferredDays:
+                    - day: Monday
+                    - day: Tuesday
+                    - day: Friday
+                  preferredTimes:
+                    - dayTime: 'Saturday 10:00'
+                    - dayTime: 'Friday 14:30'
+                    - dayTime: 'Tuesday 22:00'
+                  dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                  expectedDuration:
+                    type: string
+                    enum:
+                      - half hour
+                      - ' one hour'
+                      - ' two hours'
+                      - ' three hours '
+                      - ' four hours '
+                      - '  five hours '
+                  primaryStatus: 5
+                  secondaryStatus: 3
+                  tertiaryStatus: 0
+                  flags:
+                    - flagId: WWr12D
+                      flagValue: true
+                    - flagId: Zr2FS
+                      flagValue: true
+                  isWalkIn: true
+                  PONumber: 123ABC-DateTime-SomeBigCompany-123
+                  costCenter: Big Bills Burgers
+                  contractNumber: 8900-TexasBigDealCompany-Something123
+                  projectNumber: ABCPeople-COMPANY-123_44
+                  authorizer: Authorizer-Big-Deal_00_123
+                  medicalNotes:
+                    - medicalNoteId: rNoPq1
+                    - medicalNoteId: rNoPq1
+              properties:
+                id:
+                  type: string
+                employeeId:
+                  type: string
+                  description: The EmployeeId is NOT verified against the Employee Table.  The EmployeeId CAN NOT change.
+                requesterEmployeeId:
+                  type: string
+                schedulerEmployeeId:
+                  type: string
+                DOTId:
+                  type: string
+                protocols:
+                  type: array
+                  protocolItems:
+                    type: object
+                    properties:
+                      action:
+                        type: string
+                        description: 'you enter "action": "delete" to archive a record'
+                      protocolId:
+                        type: string
+                      protocolItems:
+                        type: array
+                        protocolItems:
+                          type: object
+                          properties:
+                            action:
+                              type: string
+                              description: 'you enter "action": "delete" to archive a record'
+                            protocolItemId:
+                              type: string
+                            billingReasonId:
+                              type: integer
+                              description: |-
+                                Billing Reason Id. 
+                                (Sample Values:- 
+                                1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                                2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                                3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                                4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                                5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                                It must be an integer value.
+                              example: 1
+                            isPayToClinic:
+                              type: boolean
+                              example: true
+                            isChargeToCustomer:
+                              type: boolean
+                              example: false
+                    required:
+                      - protocolId
+                  items: {}
+                providerId:
+                  type: string
+                preferredDays:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      day:
+                        type: string
+                dateTimeOfVisit:
+                  type: string
+                expectedDuration:
+                  type: string
+                preferredTimes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      dayTime:
+                        type: string
+                        description: |-
+                          'Tuesday 20:33', 'Friday 14:18', 'Saturday 12:00
+                          ,'Monday 08:20', 'Thursday 16:32', 'Sunday 04:00'
+                primaryStatus:
+                  type: integer
+                  description: |-
+                    (1, 'Appointment Requested'),
+                    (2, 'Scheduling in Progress'),
+                    (3, 'Scheduled'),
+                    (4, 'Pending visit to provider'),
+                    (5, 'Visit complete'),
+                    (6, 'Pending provider results'),
+                    (7, 'Provider results received'),
+                    (8, 'Pending physician review'),
+                    (9, 'Clearances issued'),
+                    (10,'Cancelled');
+                secondaryStatus:
+                  type: integer
+                  description: |-
+                    (1,'Scheduling in Progress','Not applicable'),
+                    (2,'Scheduling in Progress','First Outreach'),
+                    (3,'Scheduling in Progress','Second Outreach'),
+                    (4,'Scheduling in Progress','Third Outreach'),
+                    (2,'Cancelled','Cancelled'),
+                    (3,'Cancelled','No Show'),
+                    (4,'Cancelled','Rescheduled');
+                tertiaryStatus:
+                  type: integer
+                flags:
+                  type: array
+                  protocolItems:
+                    type: object
+                    properties:
+                      flagId:
+                        type: string
+                      flagValue:
+                        type: boolean
+                  items: {}
+                isWalkIn:
+                  type: boolean
+                PONumber:
+                  type: string
+                costCenter:
+                  type: string
+                contractNumber:
+                  type: string
+                projectNumber:
+                  type: string
+                authorizer:
+                  type: string
+                medicalNotes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      action:
+                        type: string
+                        description: 'you enter "action": "delete" to archive a record'
+                      medicalNoteId:
+                        type: string
+              required:
+                - employeeId
+                - primaryStatus
+            examples:
+              example-1:
+                value:
+                  employeeId: mNoPQr
+                  requesterEmployeeId: 3QrS3t
+                  schedulerEmployeeId: zr1BCA
+                  protocols:
+                    - protocolId: XyZ1Ab
+                      protocolItems:
+                        - protocolItemId: XyZ1Ab
+                          billingReasonId: 1
+                          isPayToClinic: true
+                          isChargeToCustomer: false
+                        - protocolItemId: 1CdEfg
+                          billingReasonId: 2
+                          isPayToClinic: true
+                          isChargeToCustomer: false
+                    - protocolId: 1CdEfg
+                      protocolItems:
+                        - protocolItemId: XyZ1Ab
+                          billingReasonId: 1
+                          isPayToClinic: true
+                          isChargeToCustomer: false
+                        - protocolItemId: 1CdEfg
+                          billingReasonId: 3
+                          isPayToClinic: true
+                          isChargeToCustomer: false
+                  providerId: FgHI2j
+                  preferredDays:
+                    - day: Monday
+                    - day: Tuesday
+                    - day: Friday
+                  preferredTimes:
+                    - dayTime: 'Saturday 10:00'
+                    - dayTime: 'Friday 14:30'
+                    - dayTime: 'Tuesday 22:00'
+                  dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                  expectedDuration: ' one hour'
+                  primaryStatus: 5
+                  secondaryStatus: 3
+                  tertiaryStatus: 0
+                  flags:
+                    - flagId: WWr12D
+                      flagValue: true
+                    - flagId: Zr2FS
+                      flagValue: true
+                  isWalkIn: true
+                  PONumber: 123ABC-DateTime-SomeBigCompany-123
+                  costCenter: Big Bills Burgers
+                  contractNumber: 8900-TexasBigDealCompany-Something123
+                  projectNumber: ABCPeople-COMPANY-123_44
+                  authorizer: Authorizer-Big-Deal_00_123
+                  medicalNotes:
+                    - medicalNoteId: rNoPq1
+                    - medicalNoteId: rNoPq1
+              example-2:
+                value:
+                  id: string
+                  employeeId: string
+                  requesterEmployeeId: string
+                  schedulerEmployeeId: string
+                  protocols:
+                    - protocolId: string
+                      protocolItems:
+                        - protocolItemId: string
+                          billingReasonId: 0
+                  providerId: string
+                  preferredDays:
+                    - day: string
+                  preferredTimes:
+                    - dayTime: string
+                  dateTimeOfVisit: string
+                  primaryStatus: 0
+                  secondaryStatus: 0
+                  tertiaryStatus: 0
+                  flags:
+                    - flagId: string
+                      flagValue: true
+                  isWalkIn: true
+                  PONumber: string
+                  costCenter: string
+                  contractNumber: string
+                  projectNumber: string
+                  authorizer: string
+                  medicalNotes:
+                    - medicalNoteId: string
+        description: ''
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: id
+          description: id of the record
+          required: true
+      description: You can not update employeeid
+      tags:
+        - Appointment
+    patch:
+      summary: ''
+      operationId: patch-appointments-id
+      responses:
+        '200':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              x-examples:
+                example-1:
+                  id: xYzABC
+                  employeeId: mNoPQr
+                  requesterEmployeeId: 3QrS3t
+                  schedulerEmployeeId: zr1BCA
+                  protocols:
+                    - protocolId: XyZ1Ab
+                      protocolItems:
+                        - protocolItemId: XyZ1Ab
+                        - protocolItemId: 1CdEfg
+                    - protocolId: 1CdEfg
+                      protocolItems:
+                        - protocolItemId: XyZ1Ab
+                        - itemId: 1CdEfg
+                  providerId: FgHI2j
+                  preferredDays:
+                    - day: Monday
+                    - day: Tuesday
+                    - day: Friday
+                  preferredTimes:
+                    - dayTime: 'Saturday 10:00'
+                    - dayTime: 'Friday 14:30'
+                    - dayTime: 'Tuesday 22:00'
+                  dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                  primaryStatus: 5
+                  secondaryStatus: 3
+                  tertiaryStatus: 0
+                  flags:
+                    - flagId: WWr12D
+                      flagValue: true
+                    - flagId: Zr2FS
+                      flagValue: true
+                  isWalkIn: true
+                  PONumber: 123ABC-DateTime-SomeBigCompany-123
+                  costCenter: Big Bills Burgers
+                  contractNumber: 8900-TexasBigDealCompany-Something123
+                  projectNumber: ABCPeople-COMPANY-123_44
+                  authorizer: Authorizer-Big-Deal_00_123
+                  medicalNotes:
+                    - medicalNoteId: rNoPq1
+                    - medicalNoteId: rNoPq1
+              properties:
+                id:
+                  type: string
+                employeeId:
+                  type: string
+                requesterEmployeeId:
+                  type: string
+                schedulerEmployeeId:
+                  type: string
+                protocolIds:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      action:
+                        type: string
+                        description: 'you enter "action": "delete" to archive a record'
+                      protocolId:
+                        type: string
+                      protocolItems:
+                        type: array
+                        protocolItems:
+                          type: object
+                          properties:
+                            action:
+                              type: string
+                              description: 'you enter "action": "delete" to archive a record'
+                            protocolItemId:
+                              type: string
+                            billingReasonId:
+                              type: integer
+                              description: |-
+                                Billing Reason Id. 
+                                (Sample Values:- 
+                                1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                                2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                                3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                                4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                                5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                                It must be an integer value.
+                              example: 1
+                        items: {}
+                providerId:
+                  type: string
+                preferredDays:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      action:
+                        type: string
+                        description: 'you enter "action": "delete" to archive a record'
+                      day:
+                        type: string
+                preferredTimes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      action:
+                        type: string
+                        description: 'you enter "action": "delete" to archive a record'
+                      dayTime:
+                        type: string
+                dateTimeOfVisit:
+                  type: string
+                expectedDuration:
+                  type: string
+                  enum:
+                    - half hour
+                    - ' one hour'
+                    - ' two hours'
+                    - ' three hours '
+                    - ' four hours '
+                    - '  five hours '
+                primaryStatus:
+                  type: integer
+                  description: |-
+                    (1, 'Appointment Requested'),
+                    (2, 'Scheduling in Progress'),
+                    (3, 'Scheduled'),
+                    (4, 'Pending visit to provider'),
+                    (5, 'Visit complete'),
+                    (6, 'Pending provider results'),
+                    (7, 'Provider results received'),
+                    (8, 'Pending physician review'),
+                    (9, 'Clearances issued'),
+                    (10,'Cancelled');
+                secondaryStatus:
+                  type: integer
+                  description: |-
+                    (1,'Scheduling in Progress','Not applicable'),
+                    (2,'Scheduling in Progress','First Outreach'),
+                    (3,'Scheduling in Progress','Second Outreach'),
+                    (4,'Scheduling in Progress','Third Outreach'),
+                    (2,'Cancelled','Cancelled'),
+                    (3,'Cancelled','No Show'),
+                    (4,'Cancelled','Rescheduled');
+                tertiaryStatus:
+                  type: integer
+                flags:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      action:
+                        type: string
+                        description: 'you enter "action": "delete" to archive a record'
+                      flagId:
+                        type: string
+                      flagValue:
+                        type: boolean
+                isWalkIn:
+                  type: boolean
+                PONumber:
+                  type: string
+                costCenter:
+                  type: string
+                projectNumber:
+                  type: string
+                contractNumber:
+                  type: string
+                authorizer:
+                  type: string
+                medicalNotes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      action:
+                        type: string
+                        description: 'you enter "action": "delete" to archive a record'
+                      medicalNoteId:
+                        type: string
+                DOTId:
+                  type: string
+                visitReasonId:
+                  type: integer
+                isLinkedAppointment:
+                  type: boolean
+                linkedAppointments:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      action:
+                        type: string
+                      appointmentLinkId:
+                        type: string
+                      appointmentId:
+                        type: string
+            examples:
+              example-1:
+                value:
+                  employeeId: mNoPQr
+                  requesterEmployeeId: 3QrS3t
+                  schedulerEmployeeId: zr1BCA
+                  protocols:
+                    - protocolId: XyZ1Ab
+                      protocolItems:
+                        - protocolItemId: XyZ1Ab
+                          billingReasonId: 1
+                        - protocolItemId: 1CdEfg
+                          billingReasonId: 2
+                    - protocolId: 1CdEfg
+                      protocolItems:
+                        - protocolItemId: XyZ1Ab
+                          billingReasonId: 3
+                        - protocolItemId: 1CdEfg
+                          billingReasonId: 4
+                  providerId: FgHI2j
+                  preferredDays:
+                    - day: Monday
+                    - day: Tuesday
+                    - day: Friday
+                  preferredTimes:
+                    - dayTime: 'Saturday 10:00'
+                    - dayTime: 'Friday 14:30'
+                    - dayTime: 'Tuesday 22:00'
+                  dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+                  expectedDuration: ' one hour'
+                  primaryStatus: 5
+                  secondaryStatus: 3
+                  tertiaryStatus: 0
+                  flags:
+                    - flagId: WWr12D
+                      flagValue: true
+                    - flagId: Zr2FS
+                      flagValue: true
+                  isWalkIn: true
+                  PONumber: 123ABC-DateTime-SomeBigCompany-123
+                  costCenter: Big Bills Burgers
+                  contractNumber: 8900-TexasBigDealCompany-Something123
+                  projectNumber: ABCPeople-COMPANY-123_44
+                  authorizer: Authorizer-Big-Deal_00_123
+                  medicalNotes:
+                    - medicalNoteId: rNoPq1
+                    - medicalNoteId: rNoPq1
+        description: ''
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: id
+          description: appointment id
+          required: true
+      description: You can not update EmployeeId
+      tags:
+        - Appointment
+  '/appointments/{id}/documents':
+    parameters:
+      - schema:
+          type: string
+        name: id
+        in: path
+        required: true
+    get:
+      summary: Search for Appointment Documents
+      tags:
+        - AppointmentDocument
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentDocument'
+              examples:
+                example-1:
+                  value:
+                    appointmentId: string
+                    isEnabled: true
+                    documents:
+                      - id: b23wer
+                        documentId: string
+                        typeId: string
+                        electronicFormat: true
+                        entryDatetime: string
+                        typeSource: string
+                        isRequired: true
+                        receiptStatus: false
+                        rejectionStatus:
+                          isRejected: true
+                          rejectedReason: ILLEGIBLE
+                          modifiedBy: string
+                          modifiedDatetime: string
+                        modifiedBy: string
+                        modifiedDatetime: string
+                example-2:
+                  value:
+                    appointmentId: string
+                    isEnabled: true
+                    documents:
+                      - id: qw23ds
+                        documentId: string
+                        typeId: string
+                        electronicFormat: true
+                        entryDatetime: string
+                        typeSource: string
+                        isRequired: true
+                        receiptStatus: true
+                        rejectionStatus:
+                          isRejected: true
+                          rejectedReason: OTHER
+                          otherReason: string
+                          modifiedBy: string
+                          modifiedDatetime: string
+                        modifiedBy: string
+                        modifiedDatetime: string
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+      operationId: get-appointments-appointmentId-documents
+      security:
+        - JWTSecurity: []
+      parameters: []
+      description: Search for Appointment Documents
+    post:
+      summary: Create Appointment-Document
+      operationId: post-appointments-appointmentId-documents
+      responses:
+        '200':
+          $ref: '#/components/responses/IdResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+      tags:
+        - AppointmentDocument
+      security:
+        - JWTSecurity: []
+      requestBody:
+        $ref: '#/components/requestBodies/POST-AppointmentDocument'
+      description: Create Appointment-Document
+    patch:
+      summary: Update an Appointment-Document
+      operationId: patch-appointments-appointmentId-documents-id
+      responses:
+        '200':
+          $ref: '#/components/responses/IdResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+      tags:
+        - AppointmentDocument
+      requestBody:
+        $ref: '#/components/requestBodies/PATCH-AppointmentDocument'
+      security:
+        - JWTSecurity: []
+      description: Update an Appointment-Document
+    delete:
+      summary: Archive a Appointment-Document
+      operationId: delete-appointments-appointmentId-documents-id
+      responses:
+        '200':
+          $ref: '#/components/responses/IdResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+      tags:
+        - AppointmentDocument
+      security:
+        - JWTSecurity: []
+      description: Archive a Appointment-Document
+components:
+  schemas:
+    Appointment:
+      type: object
+      x-examples:
+        example-1:
+          id: xYzABC
+          employeeId: mNoPQr
+          requesterEmployeeId: 3QrS3t
+          schedulerEmployeeId: zr1BCA
+          protocols:
+            - protocolId: XyZ1Ab
+              protocolItems:
+                - protocolItemId: XyZ1Ab
+                - protocolItemId: 1CdEfg
+            - protocolId: 1CdEfg
+              protocolitems:
+                - protocolItemId: XyZ1Ab
+                - protocolItemId: 1CdEfg
+          providerId: FgHI2j
+          preferredDays:
+            - day: Monday
+            - day: Tuesday
+            - day: Friday
+          preferredTimes:
+            - dayTime: 'Saturday 10:00'
+            - dayTime: 'Friday 14:30'
+            - dayTime: 'Tuesday 22:00'
+          dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+          primaryStatus: 5
+          secondaryStatus: 3
+          tertiaryStatus: 0
+          flags:
+            - flagId: WWr12D
+              isFlagValue: true
+            - flagId: Zr2FS
+              isFlagValue: true
+          isWalkIn: true
+          PONumber: 123ABC-DateTime-SomeBigCompany-123
+          costCenter: Big Bills Burgers
+          contractNumber: 8900-TexasBigDealCompany-Something123
+          projectNumber: ABCPeople-COMPANY-123_44
+          authorizer: Authorizer-Big-Deal_00_123
+          medicalNotes:
+            - medicalNoteId: rNoPq1
+            - medicalNoteId: rNoPq1
+          isEnabled: 'true'
+          modifiedBy: tmin
+          modifiedDateTime: '2021-04-23T18:25:43.511Z'
+      examples:
+        - id: xYzABC
+          employeeId: mNoPQr
+          requesterEmployeeId: 3QrS3t
+          schedulerEmployeeId: zr1BCA
+          protocolIds:
+            - protocolId: XyZ1Ab
+              protocolItems:
+                - protocolItemId: XyZ1Ab
+                  billingReasonId: 1
+                  isPayToClinic: true
+                  isChargeToCustomer: false
+                - protocolItemId: 1CdEfg
+                  billingReasonId: 2
+                  isPayToClinic: true
+                  isChargeToCustomer: false
+            - protocolId: 1CdEfg
+              protocolItems:
+                - protocolItem: XyZ1Ab
+                  billingReasonId: 3
+                  payToClinic: true
+                  chargeToCustomer: false
+                - protocolItem: 1CdEfg
+                  billingReasonId: 4
+                  payToClinic: true
+                  chargeToCustomer: false
+          providerId: FgHI2j
+          preferredDays:
+            - day: Monday
+            - day: Tuesday
+            - day: Friday
+          preferredTimes:
+            - dayTime: 'Saturday 10:00'
+            - dayTime: 'Friday 14:30'
+            - dayTime: 'Tuesday 22:00'
+          dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+          primaryStatus: 5
+          secondaryStatus: 3
+          tertiaryStatus: 0
+          flags:
+            - flagId: WWr12D
+              isFlagValue: true
+            - flagId: Zr2FS
+              isFlagValue: true
+          isWalkIn: true
+          PONumber: 123ABC-DateTime-SomeBigCompany-123
+          costCenter: Big Bills Burgers
+          contractNumber: 8900-TexasBigDealCompany-Something123
+          projectNumber: ABCPeople-COMPANY-123_44
+          authorizer: Authorizer-Big-Deal_00_123
+          medicalNotes:
+            - medicalNoteId: rNoPq1
+            - medicalNoteId: rNoPq1
+          isEnabled: 'true'
+          modifiedBy: tmin
+          modifiedDateTime: '2021-04-23T18:25:43.511Z'
+      properties:
+        id:
+          type: string
+        employeeId:
+          type: string
+          description: The EmployeeId is NOT verified against the Employee Table
+        requesterEmployeeId:
+          type: string
+        schedulerEmployeeId:
+          type: string
+        protocolIds:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+                description: 'you enter "action": "delete" to archive a record'
+              protocolId:
+                type: string
+              protocolItems:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    action:
+                      type: string
+                      description: 'you enter "action": "delete" to archive a record'
+                    protocolItemId:
+                      type: string
+                    billingReasonId:
+                      type: integer
+                      description: |-
+                        Billing Reason Id. 
+                        (Sample Values:- 1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                        2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                        3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                        4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                        5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                        It must be an integer value.
+                      example: 1
+                    isPayToClinic:
+                      type: boolean
+                      description: Flag indicates whether needs to pay to clinic based on item billing reason Id.
+                    isChargeToCustomer:
+                      type: boolean
+                      description: Flag indicates whether needs to charge to customer based on item billing reason id.
+            required:
+              - protocolId
+        providerId:
+          type: string
+        preferredDays:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+                description: 'you enter "action": "delete" to archive a record'
+              day:
+                type: string
+        preferredTimes:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+                description: 'you enter "action": "delete" to archive a record'
+              dayTime:
+                type: string
+        dateTimeOfVisit:
+          type: string
+        primaryStatus:
+          type: integer
+          description: |-
+            (1, 'Appointment Requested'),
+            (2, 'Scheduling in Progress'),
+            (3, 'Scheduled'),
+            (4, 'Pending visit to provider'),
+            (5, 'Visit complete'),
+            (6, 'Pending provider results'),
+            (7, 'Provider results received'),
+            (8, 'Pending physician review'),
+            (9, 'Clearances issued'),
+            (10,'Cancelled')
+        secondaryStatus:
+          type: integer
+          description: "(1\t\t\t\t\t,'Scheduling in Progress','Not applicable'),\n(2\t\t\t\t\t,'Scheduling in Progress','First Outreach'),\n(3\t\t\t\t\t,'Scheduling in Progress','Second Outreach'),\n(4\t\t\t\t\t,'Scheduling in Progress','Third Outreach'),\n(2\t\t\t\t\t,'Cancelled'\t\t\t ,'Cancelled'),\n(3\t\t\t\t\t,'Cancelled'\t\t\t ,'No Show'),\n(4\t\t\t\t\t,'Cancelled'\t\t\t ,'Rescheduled')"
+        tertiaryStatus:
+          type: integer
+        flags:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+                description: 'you enter "action": "delete" to archive a record'
+              flagId:
+                type: string
+              isFlagValue:
+                type: boolean
+        isWalkIn:
+          type: boolean
+        PONumber:
+          type: string
+        costCenter:
+          type: string
+        contractNumber:
+          type: string
+        projectNumber:
+          type: string
+        medicalNotes:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+                description: 'you enter "action": "delete" to archive a record'
+              medicalNoteId:
+                type: string
+        authorizer:
+          type: string
+        isEnabled:
+          type: string
+        modifiedBy:
+          type: string
+        modifiedDateTime:
+          type: string
+      required:
+        - employeeId
+        - protocolIds
+        - primaryStatus
+    PostAppointment:
+      type: object
+      x-examples:
+        example-1:
+          employeeId: mNoPQr
+          requesterEmployeeId: 3QrS3t
+          schedulerEmployeeId: zr1BCA
+          protocolIds:
+            - protocolId: XyZ1Ab
+              itemIds:
+                - itemId: XyZ1Ab
+                - itemId: 1CdEfg
+            - protocolId: 1CdEfg
+              itemIds:
+                - itemId: XyZ1Ab
+                - itemId: 1CdEfg
+          providerId: FgHI2j
+          preferredDays:
+            - day: Monday
+            - day: Tuesday
+            - day: Friday
+          preferredTimes:
+            - dayTime: 'Saturday 10:00'
+            - dayTime: 'Friday 14:30'
+            - dayTime: 'Tuesday 22:00'
+          dateTimeOfVisit: '2021-04-23 18:25:43.511Z'
+          primaryStatus: 5
+          secondaryStatus: 3
+          tertiaryStatus: 0
+          flags:
+            - flagId: WWr12D
+              isFlagValue: true
+            - flagId: Zr2FS
+              isFlagValue: true
+          isWalkIn: true
+          PONumber: 123ABC-DateTime-SomeBigCompany-123
+          costCenter: Big Bills Burgers
+          contractNumber: 8900-TexasBigDealCompany-Something123
+          projectNumber: ABCPeople-COMPANY-123_44
+          authorizer: Authorizer-Big-Deal_00_123
+          medicalNotes:
+            - medicalNoteId: rNoPq1
+            - medicalNoteId: rNoPq1
+      examples:
+        - employeeId: mNoPQr
+          requesterEmployeeId: 3QrS3t
+          schedulerEmployeeId: zr1BCA
+          protocolIds:
+            - protocolId: XyZ1Ab
+              itemIds:
+                - itemId: XyZ1Ab
+                  billingReasonId: 1
+                - itemId: 1CdEfg
+                  billingReasonId: 2
+            - protocolId: 1CdEfg
+              itemIds:
+                - itemId: XyZ1Ab
+                  billingReasonId: 3
+                - itemId: 1CdEfg
+                  billingReasonId: 4
+          providerId: FgHI2j
+          preferredDays:
+            - day: Monday
+            - day: Tuesday
+            - day: Friday
+          preferredTimes:
+            - dayTime: 'Saturday 10:00'
+            - dayTime: 'Friday 14:30'
+            - dayTime: 'Tuesday 22:00'
+          dateTimeOfVisit: '2021-04-23T18:25:43.511Z'
+          expectedDuration: ' one hour'
+          primaryStatus: 5
+          secondaryStatus: 3
+          tertiaryStatus: 0
+          flags:
+            - flagId: WWr12D
+              isFlagValue: true
+            - flagId: Zr2FS
+              isFlagValue: true
+          isWalkIn: true
+          PONumber: 123ABC-DateTime-SomeBigCompany-123
+          costCenter: Big Bills Burgers
+          contractNumber: 8900-TexasBigDealCompany-Something123
+          projectNumber: ABCPeople-COMPANY-123_44
+          authorizer: Authorizer-Big-Deal_00_123
+          medicalNotes:
+            - medicalNoteId: rNoPq1
+            - medicalNoteId: rNoPq1
+      properties:
+        employeeId:
+          type: string
+          description: The EmployeeId is NOT verified against the Employee Table
+        requesterEmployeeId:
+          type: string
+        schedulerEmployeeId:
+          type: string
+        protocolIds:
+          type: array
+          items:
+            type: object
+            properties:
+              protocolId:
+                type: string
+              protocolItems:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    protocolItemId:
+                      type: string
+                    billingReasonId:
+                      type: integer
+                      description: |-
+                        Billing Reason Id. 
+                        (Sample Values:- 
+                        1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                        2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                        3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                        4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                        5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                        It must be an integer value.
+                      example: 1
+                    isPayToClinic:
+                      type: boolean
+                    isChargeToCustomer:
+                      type: boolean
+            required:
+              - protocolId
+        providerId:
+          type: string
+        preferredDays:
+          type: array
+          items:
+            type: object
+            properties:
+              day:
+                type: string
+        preferredTimes:
+          type: array
+          items:
+            type: object
+            properties:
+              dayTime:
+                type: string
+        dateTimeOfVisit:
+          type: string
+        expectedDuration:
+          type: string
+        primaryStatus:
+          type: integer
+        secondaryStatus:
+          type: integer
+        tertiaryStatus:
+          type: integer
+        flags:
+          type: array
+          items:
+            type: object
+            properties:
+              flagId:
+                type: string
+              isFlagValue:
+                type: boolean
+        isWalkIn:
+          type: boolean
+        PONumber:
+          type: string
+        costCenter:
+          type: string
+        contractNumber:
+          type: string
+        projectNumber:
+          type: string
+        authorizer:
+          type: string
+        medicalNotes:
+          type: array
+          items:
+            type: object
+            properties:
+              medicalNoteId:
+                type: string
+      required:
+        - employeeId
+        - protocolIds
+    Protocols:
+      type: object
+      x-examples:
+        example-1:
+          protocolIds:
+            - protocolId: XyZ1Ab
+              itemIds:
+                - itemId: XyZ1Ab
+                - itemId: 1CdEfg
+            - protocolId: 1CdEfg
+              itemIds:
+                - itemId: XyZ1Ab
+                - itemId: 1CdEfg
+      examples:
+        - protocols:
+            - protocolId: XyZ1Ab
+              protocolItems:
+                - protocolItemId: XyZ1Ab
+                  billingReasonId: 1
+                  isPayToClinic: true
+                  isChargeToCustomer: false
+                - protocolItemId: 1CdEfg
+                  billingReasonId: 2
+                  isPayToClinic: true
+                  isChargeToCustomer: false
+            - protocolId: 1CdEfg
+              protocolItems:
+                - protocolItemId: XyZ1Ab
+                  billingReasonId: 1
+                  isPayToClinic: true
+                  isChargeToCustomer: false
+                - protocolItemId: 1CdEfg
+                  billingReasonId: 3
+                  isPayToClinic: true
+                  isChargeToCustomer: false
+      x-stoplight:
+        id: de303abc0b0e0
+      title: Protocols
+      description: Protocols are brought into a visit with the protocols items that will be handled within that appointment
+      properties:
+        protocols:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+                description: Enter delete here to remove the protocol
+              protocolId:
+                type: string
+              protocolItems:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    action:
+                      type: string
+                      description: enter delete here to remove the protocol item
+                    protocolItemId:
+                      type: string
+                    billingReasonId:
+                      type: integer
+                      description: |-
+                        Billing Reason Id. 
+                        (Sample Values:- 
+                        1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                        2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                        3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                        4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                        5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                        It must be an integer value.
+                      example: 1
+                    isPayToClinic:
+                      type: boolean
+                    isChargeToCustomer:
+                      type: boolean
+                  required:
+                    - protocolItemId
+            required:
+              - protocolId
+      required:
+        - protocols
+    ProtocolItem:
+      type: object
+      x-examples:
+        example-1:
+          itemIds:
+            - itemId: XyZ1Ab
+            - itemId: 1CdEfg
+      examples:
+        - itemIds:
+            - itemId: XyZ1Ab
+              billingReasonId: 1
+            - itemId: 1CdEfg
+              billingReasonId: 2
+      properties:
+        protocolItems:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+                description: enter delete here to remove the protocolItem
+              protocolItemId:
+                type: string
+              billingReasonId:
+                type: integer
+                description: |-
+                  Billing Reason Id. 
+                  (Sample Values:- 
+                  1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                  2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                  3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                  4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                  5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                  It must be an integer value.
+                example: 1
+              isPayToClinic:
+                type: boolean
+              isChargeToCustomer:
+                type: boolean
+            required:
+              - protocolItemId
+      required:
+        - protocolItems
+    PreferredDay:
+      type: object
+      x-examples:
+        example-1:
+          preferredDays:
+            - day: Monday
+            - day: Tuesday
+            - day: Friday
+      examples:
+        - preferredDays:
+            - day: Monday
+            - day: Tuesday
+            - day: Friday
+      description: days of week
+      properties:
+        preferredDays:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+                description: enter delete here to remove the preferred day
+              day:
+                type: string
+            required:
+              - day
+    PreferredTime:
+      type: object
+      x-examples:
+        example-1:
+          preferredTimes:
+            - time: '10:00'
+            - time: '14:30'
+            - time: '22:00'
+      examples:
+        - preferredTimes:
+            - datetime: 'Saturday 10:00'
+            - datetime: 'Friday 14:30'
+            - datetime: 'Tuesday 22:00'
+      properties:
+        preferredTimes:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+              time:
+                type: string
+            required:
+              - time
+    Flag:
+      type: object
+      x-examples:
+        Example 1:
+          flags:
+            - flagId: WWr12D
+              isFlagValue: true
+            - flagId: Zr2FS
+              isFlagValue: true
+      properties:
+        flags:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+              flagId:
+                type: string
+              isFlagValue:
+                type: boolean
+    MedicalNote:
+      type: object
+      properties:
+        medicalNotes:
+          type: array
+          items:
+            type: object
+            properties:
+              medicalNoteId:
+                type: string
+      x-examples:
+        example-1:
+          medicalNotes:
+            - medicalNoteId: rNoPq1
+            - medicalNoteId: rNoPq1
+      examples:
+        - medicalNotes:
+            - medicalNoteId: rNoPq1
+            - medicalNoteId: rNoPq1
+    AppointmentDocument:
+      title: AppointmentDocument
+      x-stoplight:
+        id: 9cwdmtk11s8tx
+      type: object
+      examples:
+        - appointmentId: string
+          isEnabled: true
+          documents:
+            - id: qw23ds
+              documentId: string
+              typeId: string
+              electronicFormat: true
+              entryDatetime: string
+              typeSource: string
+              isRequired: true
+              receiptStatus: true
+              rejectionStatus:
+                isRejected: true
+                rejectedReason: Illegible
+                otherReason: string
+                modifiedBy: string
+                modifiedDatetime: string
+              modifiedBy: string
+              modifiedDatetime: string
+      properties:
+        appointmentId:
+          type: string
+        isEnabled:
+          type: boolean
+        documents:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                description: Id of the appontment and document association.
+                type: string
+              documentId:
+                type: string
+                description: Id of the document that from DMS service after uploading it.
+              typeId:
+                type: string
+                description: Documenttype id from Documenttypes service
+              typeSource:
+                type: string
+                description: 'Details the expected source from which the corresponding Document Type will be provided (for example Provider Clinic). Each Document Type can only have one (1) Document Type Source. '
+              electronicFormat:
+                description: |-
+                  A true/false statement based on whether the document is available in an electronic (online) form.
+                  -- TRUE if document is in a native electronic format (for example the electronic version of the OSHA Respirator Questionnaire).
+                  -- FALSE if document is NOT in a native electronic format.
+                type: boolean
+              entryDatetime:
+                type: string
+                description: date time of the document entry.
+              isRequired:
+                type: boolean
+                description: A true/false statement based on whether the document is required or not.
+              receiptStatus:
+                type: boolean
+                description: A true/false statement based on whether the document is received or not.
+              rejectionStatus:
+                type: object
+                description: |-
+                  Documents associated with an appointment can be "rejected" by another user for a specific reason. The reason is typically that the document was not filled out completely, or unreadable.
+
+                  When a document is "rejected" the document receipt status should be updated to FALSE since it is no longer considered a valid receipt of the document.
+                properties:
+                  isRejected:
+                    type: boolean
+                  rejectedReason:
+                    type: string
+                    enum:
+                      - ILLEGIBLE
+                      - INCOMPLETE
+                      - MISSING PAGES
+                      - MISSING EMPLOYEE SIGNATURE
+                      - OTHER
+                    description: Only supports the reasons added as Enum.
+                  otherReason:
+                    type: string
+                    description: only allow to add if the rejected reason is selected as "Other".
+                  modifiedBy:
+                    type: string
+                  modifiedDatetime:
+                    type: string
+              isViewableByExternalER:
+                type: boolean
+                x-stoplight:
+                  id: zwt34hjyg26ep
+                description: This is a flag that specifies whether the document can be viewed by external clients/employers. Allowed values are true and false. The default value is false.
+              modifiedBy:
+                type: string
+                description: Id of modified User.
+              modifiedDatetime:
+                type: string
+                description: Modified Datetime.
+            required:
+              - id
+              - typeId
+      required:
+        - documents
+    ProtocolId:
+      type: object
+      x-examples:
+        Example 1:
+          protocols:
+            - protocolId: XyZ1Ab
+              protocolItems:
+                - protocolItemId: XyZ1Ab
+                  billingReasonId: 1
+                  isPayToClinic: true
+                  isChargeToCustomer: false
+                - protocolItemId: 1CdEfg
+                  billingReasonId: 2
+                  isPayToClinic: true
+                  isChargeToCustomer: false
+            - protocolId: 1CdEfg
+              protocolItems:
+                - protocolItemId: XyZ1Ab
+                  billingReasonId: 1
+                  isPayToClinic: true
+                  isChargeToCustomer: false
+                - protocolItemId: 1CdEfg
+                  billingReasonId: 3
+                  isPayToClinic: true
+                  isChargeToCustomer: false
+      properties:
+        protocols:
+          type: array
+          items:
+            type: object
+            properties:
+              protocolId:
+                type: string
+              protocolItems:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    protocolItemId:
+                      type: string
+                    billingReasonId:
+                      type: integer
+                      description: |-
+                        Billing Reason Id. 
+                        (Sample Values:- 
+                        1 = Item (optional and conditional components) ordered in Protocol for appointment but not perform at the clinic (provider) location.
+
+                        2 = Item ordered in Protocol for appointment but performed at the clinic (provider) location with bad quality.
+
+                        3 = Item ordered in Protocol for appointment and not perform due to EE refusing.
+
+                        4 = Item ordered in Protocol for appointment and not perform due to EE refusing because they have already taken that exam in near past and able to provide the proof or certificate.
+
+                        5 = Item (Standard components) ordered in Protocol for appointment, but not performed at the clinic (provider) location.)
+
+                        It must be an integer value.
+                    isPayToClinic:
+                      type: boolean
+                    isChargeToCustomer:
+                      type: boolean
+                  required:
+                    - protocolItemId
+            required:
+              - protocolId
+              - protocolItems
+  securitySchemes:
+    JWTSecurity:
+      type: http
+      scheme: bearer
+  responses:
+    ErrorResponse:
+      description: Example response
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+          examples:
+            Unauthorized - 401:
+              value:
+                message: Unauthorized
+            Bad Request -400:
+              value:
+                message: 'Bad Request : {reason of it}'
+            NotFound - 404:
+              value:
+                message: Not Found
+    IdResponse:
+      description: Example response
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                description: AppointmentId
+          examples:
+            example-1:
+              value:
+                id: string
+  examples: {}
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  requestBodies:
+    POST-AppointmentDocument:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              documents:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    documentId:
+                      type: string
+                      description: Id of the document that from DMS service after uploading it.
+                    typeId:
+                      type: string
+                      description: Documenttype id from Documenttypes service
+                    electronicFormat:
+                      description: |-
+                        A true/false statement based on whether the document is available in an electronic (online) form.
+                        -- TRUE if document is in a native electronic format (for example the electronic version of the OSHA Respirator Questionnaire).
+                        -- FALSE if document is NOT in a native electronic format.
+                      type: boolean
+                    typeSource:
+                      type: string
+                      description: 'Details the expected source from which the corresponding Document Type will be provided (for example Provider Clinic). Each Document Type can only have one (1) Document Type Source. '
+                    isRequired:
+                      type: boolean
+                      description: A true/false statement based on whether the document is required or not.
+                  required:
+                    - typeId
+            required:
+              - documents
+          examples:
+            example-1:
+              value:
+                documents:
+                  - documentId: string
+                    typeId: string
+                    electronicFormat: true
+                    typeSource: string
+                    isRequired: true
+            example-2:
+              value:
+                documents:
+                  - documentId: Wec3sQ
+                    typeId: MNY3B6
+                    electronicFormat: false
+                    typeSource: Lab
+                    isRequired: false
+                  - documentId: derQsQ
+                    typeId: vfE3B6
+                    electronicFormat: true
+                    typeSource: Clinic
+                    isRequired: true
+    PATCH-AppointmentDocument:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              documents:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      description: 'Id of existing Appointment_Document association from the Get operation. For adding new document, Id must be null.'
+                    documentId:
+                      type: string
+                      description: Id of the document that from DMS service after uploading it.
+                    typeId:
+                      type: string
+                      description: Documenttype id from Documenttypes service
+                    typeSource:
+                      type: string
+                      description: 'Details the expected source from which the corresponding Document Type will be provided (for example Provider Clinic). Each Document Type can only have one (1) Document Type Source. '
+                    electronicFormat:
+                      description: |-
+                        A true/false statement based on whether the document is available in an electronic (online) form.
+                        -- TRUE if document is in a native electronic format (for example the electronic version of the OSHA Respirator Questionnaire).
+                        -- FALSE if document is NOT in a native electronic format.
+                      type: boolean
+                    isEnabled:
+                      type: boolean
+                      description: if this field is false then it will archive this document entry.
+                      default: true
+                    isRequired:
+                      type: boolean
+                      description: A true/false statement based on whether the document is required or not.
+                      default: false
+                    rejectionStatus:
+                      type: object
+                      description: |-
+                        Documents associated with an appointment can be "rejected" by another user for a specific reason. The reason is typically that the document was not filled out completely, or unreadable.
+
+                        When a document is "rejected" the document receipt status should be updated to FALSE since it is no longer considered a valid receipt of the document.
+                      properties:
+                        isRejected:
+                          type: boolean
+                        rejectedReason:
+                          type: string
+                          description: Only supports the reasons added as Enum.
+                          enum:
+                            - ILLEGIBLE
+                            - INCOMPLETE
+                            - MISSING PAGES
+                            - MISSING EMPLOYEE SIGNATURE
+                            - OTHER
+                        otherReason:
+                          type: string
+                          description: only allow to add if the rejected reason is selected as "Other".
+                    isViewableByExternalER:
+                      type: boolean
+                      x-stoplight:
+                        id: 04tipri06cqyu
+                      description: This is a flag that specifies whether the document can be viewed by external clients/employers. The allowed values are true and false.
+                  required:
+                    - typeId
+            required:
+              - documents
+          examples:
+            example-1:
+              value:
+                documents:
+                  - id: 23wesd
+                    documentId: string
+                    typeId: string
+                    typeSource: string
+                    electronicFormat: true
+                    isEnabled: true
+                    isRequired: true
+                    rejectionStatus:
+                      isRejected: true
+                      rejectedReason: MISSING EMPLOYEE SIGNATURE
+            example-2:
+              value:
+                documents:
+                  - id: string
+                    documentId: string
+                    typeId: string
+                    typeSource: string
+                    electronicFormat: true
+                    isEnabled: true
+                    isRequired: false
+                    rejectionStatus:
+                      isRejected: true
+                      rejectedReason: OTHER
+                      otherReason: string
+      description: ''
+security:
+  - JWTSecurity: []
+tags:
+  - name: Appointment
+  - name: AppointmentDocument

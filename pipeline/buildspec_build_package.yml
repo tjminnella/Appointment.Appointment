@@ -1,0 +1,52 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      python: 3.9
+    commands:
+      # Enable docker https://docs.aws.amazon.com/codebuild/latest/userguide/sample-docker-custom-image.html
+      - nohup /usr/local/bin/dockerd --host=unix:///var/run/docker.sock --host=tcp://127.0.0.1:2375 --storage-driver=overlay2 &
+      - timeout 15 sh -c "until docker info; do echo .; sleep 1; done"
+      - echo getting .net 7 STS
+      - curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel STS
+      - echo Installing AWS Credential provider to use CodeArtifact....
+      - export PATH="$PATH:/root/.dotnet/tools"
+      - dotnet tool install -g AWS.CodeArtifact.NuGet.CredentialProvider
+      - dotnet codeartifact-creds install
+  pre_build:
+    commands:
+      - echo Setting up nuget sources....
+      - . ./assume-role.sh ${DEVELOPMENT_PIPELINE_EXECUTION_ROLE} development-package
+      - dotnet nuget add source -n codeartifact https://workcare-465929501399.d.codeartifact.us-east-1.amazonaws.com/nuget/workcare/v3/index.json --username aws --password $(aws codeartifact get-authorization-token --domain workcare --domain-owner 465929501399 --query authorizationToken --output text) --store-password-in-clear-text
+  build:
+    commands:
+      - cd VSProject/src/Function
+      - sam build --template ${SAM_TEMPLATE} --config-file ${SAM_CONFIG_TEMPLATE} --config-env Development
+      # --- Development ---
+      - . ../../../assume-role.sh ${DEVELOPMENT_PIPELINE_EXECUTION_ROLE} development-package
+      - sam package --s3-bucket ${DEVELOPMENT_ARTIFACT_BUCKET}
+                    --s3-prefix ${BUCKET_FOLDER_NAME}
+                    --region ${DEVELOPMENT_REGION}
+                    --output-template-file packaged-development.yaml
+      - cp packaged-development.yaml ../../../packaged-development.yaml
+      # --- QA ---
+      - . ../../../assume-role.sh ${QA_PIPELINE_EXECUTION_ROLE} qa-package
+      - sam package --s3-bucket ${QA_ARTIFACT_BUCKET}
+                    --s3-prefix ${BUCKET_FOLDER_NAME}
+                    --region ${QA_REGION}
+                    --output-template-file packaged-qa.yaml
+      - cp packaged-qa.yaml ../../../packaged-qa.yaml
+      # --- UserTest ---
+      - . ../../../assume-role.sh ${USERTEST_PIPELINE_EXECUTION_ROLE} usertest-package
+      - sam package --s3-bucket ${USERTEST_ARTIFACT_BUCKET}
+                    --s3-prefix ${BUCKET_FOLDER_NAME}
+                    --region ${USERTEST_REGION}
+                    --output-template-file packaged-usertest.yaml
+      - cp packaged-usertest.yaml ../../../packaged-usertest.yaml
+artifacts:
+  files:
+    - packaged-development.yaml
+    - packaged-qa.yaml
+    - packaged-usertest.yaml
+    - assume-role.sh
+    - pipeline/*

@@ -1,0 +1,21 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      python: 3.9
+    commands:
+      - echo Installing AWS Credential provider to use CodeArtifact....
+      - export PATH="$PATH:/root/.dotnet/tools"
+      - dotnet tool install -g AWS.CodeArtifact.NuGet.CredentialProvider
+      - dotnet codeartifact-creds install
+  pre_build:
+    commands:
+      - echo Setting up nuget sources....
+      - . ./assume-role.sh ${DEVELOPMENT_PIPELINE_EXECUTION_ROLE} development-package
+      - dotnet nuget add source -n codeartifact https://workcare-465929501399.d.codeartifact.us-east-1.amazonaws.com/nuget/workcare/v3/index.json --username aws --password $(aws codeartifact get-authorization-token --domain workcare --domain-owner 465929501399 --query authorizationToken --output text) --store-password-in-clear-text
+  build:
+    commands:
+      # trigger the unit tests here
+      - echo 'Running unit tests'
+      - cd ./test/HelloWorld.Test
+      - dotnet test

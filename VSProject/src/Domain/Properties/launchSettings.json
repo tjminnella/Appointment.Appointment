@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Domain": {
+      "commandName": "Project",
+      "workingDirectory": "C:\\Projects\\Repository\\Appointment.Appointment\\VSProject\\src\\Function\\Lambdas",
+      "sqlDebugging": true,
+      "nativeDebugging": true
+    }
+  }
+}

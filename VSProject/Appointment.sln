@@ -1,0 +1,60 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.1.32328.378
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{4BD80343-0879-4F42-A77A-895383DBD494}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Domain", "src\Domain\Domain.csproj", "{9AEC5E84-D04A-4F48-9237-F41EAFF2CB88}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Application", "src\Application\Application.csproj", "{26BFD362-130A-4C35-9CD0-BEF25C3A8086}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Infrastructure", "src\Infrastructure\Infrastructure.csproj", "{F55ACFD1-7387-47E2-BECB-957E422A62A7}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Function", "src\Function\Function.csproj", "{E5C1697B-CFC0-405E-A724-DF5F5019356D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{AF1417E7-52E4-49B6-A383-547E88426F9C}"
+	ProjectSection(SolutionItems) = preProject
+		GetAppointment.json = GetAppointment.json
+		GetAppointments.json = GetAppointments.json
+		GetInformationRequests.json = GetInformationRequests.json
+		PostAppointment.json = PostAppointment.json
+		Primary and Secondary Status.txt = Primary and Secondary Status.txt
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9AEC5E84-D04A-4F48-9237-F41EAFF2CB88}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9AEC5E84-D04A-4F48-9237-F41EAFF2CB88}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9AEC5E84-D04A-4F48-9237-F41EAFF2CB88}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9AEC5E84-D04A-4F48-9237-F41EAFF2CB88}.Release|Any CPU.Build.0 = Release|Any CPU
+		{26BFD362-130A-4C35-9CD0-BEF25C3A8086}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{26BFD362-130A-4C35-9CD0-BEF25C3A8086}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{26BFD362-130A-4C35-9CD0-BEF25C3A8086}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{26BFD362-130A-4C35-9CD0-BEF25C3A8086}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F55ACFD1-7387-47E2-BECB-957E422A62A7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F55ACFD1-7387-47E2-BECB-957E422A62A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F55ACFD1-7387-47E2-BECB-957E422A62A7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F55ACFD1-7387-47E2-BECB-957E422A62A7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5C1697B-CFC0-405E-A724-DF5F5019356D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5C1697B-CFC0-405E-A724-DF5F5019356D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5C1697B-CFC0-405E-A724-DF5F5019356D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5C1697B-CFC0-405E-A724-DF5F5019356D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{9AEC5E84-D04A-4F48-9237-F41EAFF2CB88} = {4BD80343-0879-4F42-A77A-895383DBD494}
+		{26BFD362-130A-4C35-9CD0-BEF25C3A8086} = {4BD80343-0879-4F42-A77A-895383DBD494}
+		{F55ACFD1-7387-47E2-BECB-957E422A62A7} = {4BD80343-0879-4F42-A77A-895383DBD494}
+		{E5C1697B-CFC0-405E-A724-DF5F5019356D} = {4BD80343-0879-4F42-A77A-895383DBD494}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {EC8EA497-B7F7-4812-8C9F-92BF7C427740}
+	EndGlobalSection
+EndGlobal

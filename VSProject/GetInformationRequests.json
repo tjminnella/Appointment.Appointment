@@ -1,0 +1,34 @@
+{
+	"informationRequests": [
+		{
+			"id": "rc3edD",
+			"requesterEmployeeId": "ed3dD3",
+			"requestDate": "2021-04-23",
+			"isRequestOpen": true,
+			"informationRequestType": "medical documents",
+			"contactStatus": "initial call",
+			"note": "This is a simple request for you to follow",
+			"requestedByEmployeeId": "",
+			"contactDate": "2021-04-23",
+			"contactedByEmployeeId":  "sec3eA", 
+			"isEnabled": true,
+			"modifiedBy": "tmin",
+			"modifiedDateTime": "2021-04-23T18:25:43.511Z"
+		},
+		{
+			"id": "rc3edD",
+			"requesterEmployeeId": "ed3dD3",
+			"requestDate": "2021-04-23",
+			"isRequestOpen": true,
+			"informationRequestType": "medical documents",
+			"contactStatus": "initial call",
+			"note": "This is a simple request for you to follow",
+			"requestedByEmployeeId": "",
+			"contactDate": "2021-04-23",
+			"contactedByEmployeeId": "sec3eA",
+			"isEnabled": true,
+			"modifiedBy": "tmin",
+			"modifiedDateTime": "2021-04-23T18:25:43.511Z"
+		}
+	]
+}

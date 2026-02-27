@@ -1,0 +1,14 @@
+version = 0.1
+[Development]
+[Development.deploy]
+[Development.deploy.parameters]
+stack_name = "Pipeline-Demographic-Employee"
+s3_bucket = "workcare-sam-deployment-development"
+s3_prefix = "Pipeline-Demographic-Employee"
+region = "us-east-1"
+profile = "Development"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = """\
+                      EnvironmentName=\"Development\"
+                      """

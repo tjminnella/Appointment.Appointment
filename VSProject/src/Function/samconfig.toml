@@ -1,0 +1,39 @@
+version = 0.1
+[Development]
+[Development.deploy]
+[Development.deploy.parameters]
+stack_name = "AppointmentServices-Appointment-Development"
+s3_bucket = "workcare-sam-deployment-development"
+s3_prefix = "AppointmentServices-Appointment-Development"
+region = "us-east-1"
+profile = "Development"
+confirm_changeset = true
+capabilities = "CAPABILITY_NAMED_IAM"
+parameter_overrides = "EnvironmentType=\"Development\" RegionCode=\"us\" ApiVersion=\"v1\" AllowIdValidation=\"true\" EventDataStreamPolicy=\"arn:aws:iam::465929501399:policy/EventDataStreamPutEvents_Development\""
+image_repositories = []
+
+[UserTest]
+[UserTest.deploy]
+[UserTest.deploy.parameters]
+stack_name = "AppointmentServices-Appointment-UserTest"
+s3_bucket = "workcare-sam-deployment-usertest"
+s3_prefix = "AppointmentServices-Appointment-UserTest"
+region = "us-east-1"
+profile = "UserTest"
+confirm_changeset = true
+capabilities = "CAPABILITY_NAMED_IAM"
+parameter_overrides = "EnvironmentType=\"UserTest\" RegionCode=\"us\" ApiVersion=\"v1\" AllowIdValidation=\"true\" EventDataStreamPolicy=\"arn:aws:iam::150314414996:policy/EventDataStreamPutEvents_UserTest\""
+image_repositories = []
+
+[USProduction]
+[USProduction.deploy]
+[USProduction.deploy.parameters]
+stack_name = "AppointmentServices-Appointment-USProduction"
+s3_bucket = "workcare-sam-deployment-usproduction"
+s3_prefix = "AppointmentServices-Appointment-USProduction"
+region = "us-east-1"
+profile = "USProduction"
+confirm_changeset = true
+capabilities = "CAPABILITY_NAMED_IAM"
+parameter_overrides = "EnvironmentType=\"USProduction\" RegionCode=\"us\" ApiVersion=\"v1\" TableName=\"Appointments\" AllowIdValidation=\"true\" EventDataStreamPolicy=\"arn:aws:iam::329334327930:policy/EventDataStreamPutEvents_USProduction\""
+image_repositories = []

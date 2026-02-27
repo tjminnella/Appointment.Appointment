@@ -1,0 +1,35 @@
+Primary and 
+    Secondary Statuses:
+
+1.  Appointment requested
+    1. Employer requested
+    2. Not applicable
+2.  Scheduling in Progress
+    3. First outreach
+    4. Second outreach
+    5. Third outreach
+3.  Scheduled
+4.  Pending provider results
+    6. Confirm appointment attendance
+    7. Results requested (chase attempt has been made)
+5.  Provider results received (any results that are enough to initiate a review, not all)
+6.  Pending review – task created
+    8. Some clearances
+    9. All clearances
+7.  Review in process – a nurse or physician has accepted or been assigned the task
+    10. Pending DOT card
+    11. Pending documentation from Employee
+    12. Pending provider results
+    13. Temporary clearance issued – is this needed or can we just use the below?
+    14. Some clearances issued
+8.  Complete
+    15. All clearances issued
+    16. Medical opinion not rendered
+    17. Clearances issued with restrictions – if any clearance has restrictions
+    18. Not cleared – if any clearance is not cleared
+9.  Cancelled
+    19. Cancelled
+    20. No show
+    21. Rescheduled
+    22. Employee not scheduled – no response
+    23. Employee not scheduled – Employer cancelled

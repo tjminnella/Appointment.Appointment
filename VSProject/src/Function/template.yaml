@@ -1,0 +1,518 @@
+---
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: An AWS Serverless Application.
+
+Globals:
+    Function:
+        Runtime: dotnet6
+        MemorySize: 2048
+        Timeout: 30
+        VpcConfig:
+             SecurityGroupIds:
+                 - Fn::FindInMap: [EnvironmentsMap , Ref: EnvironmentType , SecurityGroupId]
+             SubnetIds:
+                 - Fn::FindInMap: [EnvironmentsMap , Ref: EnvironmentType , Subnet1Id]
+                 - Fn::FindInMap: [EnvironmentsMap , Ref: EnvironmentType , Subnet2Id]
+        Environment:
+            Variables:
+                Environment: 
+                    Ref: EnvironmentType
+                EnvironmentName: 
+                    Ref: EnvironmentType
+                IdentificationBaseUrl:
+                    Fn::FindInMap: [EnvironmentsMap , Ref: EnvironmentType , IdentificationBaseUrl]
+                IdentificationServiceUri:
+                    Fn::FindInMap: [EnvironmentsMap , Ref: EnvironmentType , IdentificationServiceUri]
+                MedExamDbSecretId:
+                    Fn::FindInMap: [EnvironmentsMap , Ref: EnvironmentType , MedExamDbSecretId]
+                LogLevel:
+                    Fn::FindInMap: [EnvironmentsMap , Ref: EnvironmentType , logLevel]
+                AppointmentServiceUrl:
+                    Fn::FindInMap: [EnvironmentsMap , Ref: EnvironmentType , AppointmentServiceUrl]
+                EmployeeServiceUrl:
+                    Fn::FindInMap: [EnvironmentsMap , Ref: EnvironmentType , EmployeeServiceUrl]
+                AllowIdValidation:  
+                  Ref: AllowIdValidation
+Parameters:
+  EnvironmentType:
+    Type: String
+    Description: Deployment Environment
+    AllowedValues:
+      - Development
+      - UserTest
+      - USProduction
+      - CAProduction
+
+  RegionCode:
+    Type: String
+    Description: The region code which will be included in the service's path
+    Default: us
+    AllowedValues:
+      - us
+      - ca
+
+  ApiVersion:
+    Type: String
+    Default: v1
+    Description:
+      The version code which will be included in the service's path.
+
+  AllowIdValidation:
+    Type: String
+    Description: It allows the external entity id validation that used in this service
+    Default: 'true'
+    AllowedValues:
+      - 'true'
+      - 'false'
+  
+  #AuthorizerFunctionArn:
+  #  Type: String
+  #  Description: The Amazon Resource Name of the custom Lambda Authorizer for using WorkMatters JWT
+  
+  EventDataStreamPolicy:
+    Type: String
+    Description: Event Data Stream Policy
+
+Mappings:
+  EnvironmentsMap:
+    Development:
+      oauth2issuer: 'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_8r7UnbYME'
+      oauth2audience:
+        - 658dfdmjfkd3bvqv55eob0id84
+      DomainName: api.ridley.workmatters.io
+      IdentificationBaseUrl : https://api.ridley.workmatters.io #not used
+      # IdentificationServiceUri: /us/foundation/v1/identifications/
+      IdentificationServiceUri: https://api.ridley.workmatters.io/us/foundation/v1/identifications/ 
+      MedExamDbSecretId: AppointmentService/AppServiceAccount
+      logLevel: '1'
+      SecurityGroupId: sg-0a03fce3f6148d48c
+      Subnet1Id: subnet-0b7e44ad7684adb80
+      Subnet2Id: subnet-0727db876d39695f3
+      AMSDomainURL: amsdev.workcare.com
+      AppointmentServiceUrl: https://api.ridley.workmatters.io/us/appointment/v1/appointments/
+      EmployeeServiceUrl: https://api.ridley.workmatters.io/us/demographic/v2/employees/
+    UserTest:
+      oauth2issuer: 'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_A8q1xvr17'
+      oauth2audience:
+        - 3fuvj0975uqve93kg082k2goah
+      DomainName: api.sephiroth.workmatters.io
+      IdentificationBaseUrl: https://api.sephiroth.workmatters.io #not used
+      # IdentificationServiceUri: /us/foundation/v1/identifications/
+      IdentificationServiceUri: https://api.sephiroth.workmatters.io/us/foundation/v1/identifications/
+      MedExamDbSecretId: AppointmentService/AppServiceAccount
+      logLevel: '1'
+      SecurityGroupId: sg-0dbb9ee183383b3af
+      Subnet1Id: subnet-0c981feb6c94ce39d
+      Subnet2Id: subnet-06d2ef5b15ea94f08
+      AMSDomainURL: amsut.workcare.com
+      AppointmentServiceUrl: https://api.sephiroth.workmatters.io/us/appointment/v1/appointments/
+      EmployeeServiceUrl: https://api.sephiroth.workmatters.io/us/demographic/v2/employees/
+    USProduction:
+      oauth2issuer: 'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_xxhmfvukg'
+      oauth2audience:
+        - 7qo373kft25pjnmc2oe8nlf5t7
+      DomainName: api.workmatters.io
+      RegionCode : us
+      IdentificationBaseUrl: https://api.workmatters.io #not used
+      IdentificationServiceUri: https://api.workmatters.io/us/foundation/v1/identifications/
+      MedExamDbSecretId: Appointments/RDS/DBServiceAccount
+      logLevel: '1'
+      SecurityGroupId: sg-0ce5aa8b87c8d35a6
+      Subnet1Id: subnet-07e48f97b2eea2c46
+      Subnet2Id: subnet-0cb1657b3968fb917
+      IsEnableEntityIdValidation: true
+      AppointmentServiceUrl: https://api.workmatters.io/us/appointment/v1/appointments/
+      EmployeeServiceUrl: https://api.workmatters.io/us/demographic/v2/employees/
+Resources:
+   AppointmentKmsPermissionsPolicy:
+     Type: AWS::IAM::ManagedPolicy
+     Properties:
+       ManagedPolicyName: Appointment.Appointment-KMS-Permission-Policy
+       PolicyDocument:
+         Version: '2012-10-17'
+         Statement:
+         - Effect: Allow
+           Action:
+           - kms:Decrypt
+           Resource: '*'
+     Metadata:
+       SamResourceId: KmsPermissionsPolicy
+
+   AppointmentAPI:
+     Type: AWS::Serverless::HttpApi 
+     Properties:
+       StageName: 
+         Ref: ApiVersion
+       Auth:
+         Authorizers:
+           OAuth2Authorizer:
+#             AuthorizationScopes:
+#               - Base
+             JwtConfiguration:
+               issuer: 
+                 Fn::FindInMap: [EnvironmentsMap, Ref: EnvironmentType, oauth2issuer ]
+               audience: 
+                 Fn::FindInMap: [EnvironmentsMap, Ref: EnvironmentType, oauth2audience ]
+             IdentitySource: "$request.header.Authorization"
+         DefaultAuthorizer: OAuth2Authorizer
+       CorsConfiguration: 
+         AllowOrigins:
+          - '*'
+         AllowHeaders:
+          - x-apigateway-header
+          - authorization
+          - content-type
+         AllowMethods:
+          - "*"
+         MaxAge: 600
+       FailOnWarnings: true
+
+   # Appointment
+   GetAppointmentById:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::GetByIdAsync
+       CodeUri: ''
+       Policies:
+       - AWSLambdaBasicExecutionRole
+       - SecretsManagerReadWrite
+       - DynamoDBCrudPolicy:
+          TableName: Appointments
+       - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}
+             Method: GET
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Read
+                 - Appointments_Write
+                 - Appointments_Delete
+                 - Any_Delete
+   GetAppointment:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::GetAllAsync
+       CodeUri: ''
+       Policies:
+       - AWSLambdaBasicExecutionRole
+       - SecretsManagerReadWrite
+       - DynamoDBCrudPolicy:
+          TableName: Appointments
+       - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /
+             Method: GET
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Read
+                 - Appointments_Write
+                 - Appointments_Delete
+                 - Any_Delete
+   CreateAppointment:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::PostAsync
+       CodeUri: ''
+       Policies:
+       - AWSLambdaBasicExecutionRole
+       - SecretsManagerReadWrite
+       - Ref: EventDataStreamPolicy
+       - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /
+             Method: POST
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Write
+                 - Appointments_Delete
+                 - Any_Delete
+   UpdateAppointment:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::PutAsync
+       CodeUri: ''
+       Policies:
+       - AWSLambdaBasicExecutionRole
+       - SecretsManagerReadWrite
+       - Ref: EventDataStreamPolicy
+       - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}
+             Method: PUT
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Delete
+                 - Any_Delete
+   DeltaUpdateAppointment:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::PatchAsync
+       CodeUri: ''
+       Policies:
+       - AWSLambdaBasicExecutionRole
+       - SecretsManagerReadWrite
+       - Ref: EventDataStreamPolicy
+       - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}
+             Method: PATCH
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Delete
+                 - Any_Delete
+   DeleteAppointment:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::DeleteAsync
+       CodeUri: ''
+       Policies:
+       - AWSLambdaBasicExecutionRole
+       - SecretsManagerReadWrite
+       - Ref: EventDataStreamPolicy
+       - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}
+             Method: DELETE
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Delete
+                 - Any_Delete
+   # Appointment Document
+
+   GetAppointmentDocumentById:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::GetByIdAppointmentDocumentAsync
+       CodeUri: ''
+       Policies:
+         - AWSLambdaBasicExecutionRole
+         - SecretsManagerReadWrite
+         - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}/documents
+             Method: GET
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Read
+                 - Appointments_Write
+                 - Appointments_Delete
+                 - Any_Delete
+
+   CreateAppointmentDocuments:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::CreateAppointmentDocumentAsync
+       CodeUri: ''
+       Policies:
+         - AWSLambdaBasicExecutionRole
+         - SecretsManagerReadWrite
+         - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}/documents
+             Method: POST
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Write
+                 - Appointments_Delete
+                 - Any_Delete
+   DeltaUpdateAppointmentDocuments:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::DeltaUpdateAppointmentDocumentAsync
+       CodeUri: ''
+       Policies:
+         - AWSLambdaBasicExecutionRole
+         - SecretsManagerReadWrite
+         - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}/documents
+             Method: PATCH
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Write
+                 - Appointments_Delete
+                 - Any_Delete
+   DeleteAppointmentDocument:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::DeleteAppointmentDocumentAsync
+       CodeUri: ''
+       Policies:
+         - AWSLambdaBasicExecutionRole
+         - SecretsManagerReadWrite
+         - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}/documents
+             Method: DELETE
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Delete
+                 - Any_Delete
+   # Appointment Request
+
+   GetAppointmentRequestById:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::GetByIdAppointmentRequestAsync
+       CodeUri: ''
+       Policies:
+         - AWSLambdaBasicExecutionRole
+         - SecretsManagerReadWrite
+         - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}/informationrequests
+             Method: GET
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Read
+                 - Appointments_Write
+                 - Appointments_Delete
+                 - Any_Delete
+   CreateAppointmentRequests:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::CreateAppointmentRequestAsync
+       CodeUri: ''
+       Policies:
+         - AWSLambdaBasicExecutionRole
+         - SecretsManagerReadWrite
+         - Ref: EventDataStreamPolicy
+         - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}/informationrequests
+             Method: POST
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Write
+                 - Appointments_Delete
+                 - Any_Delete
+   DeltaUpdateAppointmentRequests:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::DeltaUpdateAppointmentRequestAsync
+       CodeUri: ''
+       Policies:
+         - AWSLambdaBasicExecutionRole
+         - SecretsManagerReadWrite
+         - Ref: EventDataStreamPolicy
+         - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}/informationrequests
+             Method: PATCH
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Write
+                 - Appointments_Delete
+                 - Any_Delete
+   DeleteAppointmentRequest:
+     Type: AWS::Serverless::Function
+     Properties:
+       Handler: Function::WorkCare.Appointment.Function.Lambdas.LambdaFunctions::DeleteAppointmentRequestAsync
+       CodeUri: ''
+       Policies:
+         - AWSLambdaBasicExecutionRole
+         - SecretsManagerReadWrite
+         - Ref: EventDataStreamPolicy
+         - Ref: AppointmentKmsPermissionsPolicy
+       Events:
+         RootGet:
+           Type: HttpApi
+           Properties:
+             ApiId:
+                 Ref: AppointmentAPI
+             Path: /{id}/informationrequests/{requestid}
+             Method: DELETE
+             Auth:
+               AuthorizationScopes:
+                 - Appointments_Delete
+                 - Any_Delete
+   #Custom Domain Mapping
+
+   AppointmentApiMapping:
+     Type: AWS::ApiGatewayV2::ApiMapping
+     DependsOn:
+     # AppointmentAPIStage is the name of the API (AppointmentAPI) + 'Stage'
+     # need to try creating the stage + deployment which may remove the
+     # need to hardcode the name of the Stage
+       - AppointmentAPIStage
+       - GetAppointmentById
+     Properties:
+         ApiId:
+           Ref: AppointmentAPI
+         ApiMappingKey:
+           Fn::Join:
+             - ''
+             - - Ref: RegionCode
+               - '/appointment/'
+               - Ref: ApiVersion
+               - '/appointments'
+         DomainName:
+           Fn::FindInMap: [EnvironmentsMap , Ref: EnvironmentType , DomainName]
+         Stage: 
+           Ref: ApiVersion

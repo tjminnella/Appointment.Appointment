@@ -1,0 +1,84 @@
+{
+  "id": "xYzABC",
+  "employeeId": "mNoPQr",
+  "requesterEmployeeId": "3QrS3t",
+  "schedulerEmployeeId": "zr1BCA",
+  "DOTId": "F01Dy3",
+  "appointmentVisitReason": null,
+  "protocols": [
+    {
+      "protocolId": "XyZ1Ab",
+      "protocolItems": [
+        {
+          "protocolProtocolItemId": "XyZ1Ab",
+          "billingReasonId": 1,
+          "isPayToClinic": true,
+          "isChargeToCustomer": true
+        },
+        {
+          "protocolProtocolItemId": "1CdEfg",
+          "billingReasonId": 1,
+          "isPayToClinic": true,
+          "isChargeToCustomer": true
+        }
+      ]
+    },
+    {
+      "protocolId": "1CdEfg",
+      "protocolItems": [
+        {
+          "protocolProtocolItemId": "XyZ1Ab",
+          "billingReasonId": 1,
+          "isPayToClinic": true,
+          "isChargeToCustomer": true
+        },
+        {
+          "protocolProtocolItemId": "1CdEfg",
+          "billingReasonId": 1,
+          "isPayToClinic": true,
+          "isChargeToCustomer": true
+        }
+      ]
+    }
+  ],
+  "providerId": "FgHI2j",
+  "isLinkedAppointment": true,
+  "preferredDays": [
+    { "day": "Monday" },
+    { "day": "Tuesday" },
+    { "day": "Friday" }
+  ],
+  "preferredTimes": [
+    { "dayTime": "Saturday 10:00" },
+    { "dayTime": "Friday 14:30" },
+    { "dayTime": "Tuesday 22:00" }
+  ],
+  "dateTimeOfVisit": "2021-04-23 18:25:43.511Z",
+  "primaryStatus": 5,
+  "secondaryStatus": 3,
+  "tertiaryStatus": 0,
+  "flags": [
+    {
+      "flagId": "WWr12D",
+      "isFlagValue": true
+    },
+    {
+      "flagId": "Zr2FS",
+      "isFlagValue": true
+    }
+  ],
+  "isWalkIn": true,
+  "PONumber": "123ABC-DateTime-SomeBigCompany-123",
+  "costCenter": "Big Bills Burgers",
+  "contractNumber": "8900-TexasBigDealCompany-Something123",
+  "projectNumber": "ABCPeople-COMPANY-123_44",
+  "authorizer": "Authorizer-Big-Deal_00_123",
+  "medicalNotes": [
+    {
+      "medicalNoteId": "rNoPq1"
+    },
+    {
+      "medicalNoteId": "rNoPq1"
+    }
+  ]
+}

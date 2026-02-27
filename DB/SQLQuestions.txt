@@ -1,0 +1,133 @@
+[3:03 PM] Logan Gregan
+Candidate must know how to describe and demonstrate the following:
+Have the candidate create a Stored Procedure from scratch
+Have the candidate create a Function from scratch
+Have the candidate create a View from scratch
+Have the candidate create answer what is a # and ## in SQL.
+Prefix temporary tables ## is for global # is for local
+How are temp tables used? 
+ 
+Candidate must know how to describe and demonstrate SQL Server Keys, Constraints and Indexes
+Ask candidate what are primary Keys: Create, alter, drop, enable and disable primary keys
+ALTER TABLE Production.TransactionHistoryArchive
+   ADD CONSTRAINT PK_TransactionHistoryArchive_TransactionID PRIMARY KEY CLUSTERED (TransactionID);
+Foreign Keys: Create, drop, enable and disable foreign keys
+Unique Constraints: Create, add, and drop unique constraints
+Check Constraints: Create, alter, drop, enable and disable check constraints
+Indexes: Create, rename and drop indexes (Performance tuning)
+ 
+Candidate must know how to describe and demonstrate SQL Server Query Types.
+SELECT Statement: Retrieve records from a table
+SELECT TOP Statement: Retrieve records from a table and limit results
+SELECT INTO Statement: Create a new table with columns and data from another table
+INSERT Statement: Insert records into a table
+UPDATE Statement: Update records in a table
+DELETE Statement: Delete records from a table
+DELETE TOP Statement: Delete records and limit number of deletions
+SELECT 1
+
+WHILE @@ROWCOUNT > 0
+BEGIN
+    DELETE TOP (#)
+    FROM mytable
+    [WHERE ...]
+END
+TRUNCATE TABLE Statement: Delete all records from a table (no rollback)
+UNION Operator: Combine 2 or more result sets (removes duplicates)
+UNION ALL Operator: Combine 2 or more result sets (includes duplicates)
+INTERSECT Operator: Intersection of 2 result sets
+EXCEPT Operator: Result set of one minus the result set of another
+Subqueries: A query within a query
+PIVOT Clause: Create a cross-tabulation query
+ SELECT 'AverageCost' AS Cost_Sorted_By_Production_Days,   
+  [0], [1], [2], [3], [4]  
+FROM  
+(
+  SELECT DaysToManufacture, StandardCost   
+  FROM Production.Product
+) AS SourceTable  
+PIVOT  
+(  
+  AVG(StandardCost)  
+  FOR DaysToManufacture IN ([0], [1], [2], [3], [4])  
+) AS PivotTable;  
+Candidate must know how to describe and demonstrate different SQL Server Joins.
+JOIN Tables  Inner and Outer joins
+ 
+Candidate must know how to describe and demonstrate SQL Server Clauses
+DISTINCT Clause: Retrieve unique records
+FROM Clause: List tables and join information
+WHERE Clause: Filter results
+ORDER BY Clause: Sort query results
+GROUP BY Clause: Group by one or more columns
+HAVING Clause: Restrict the groups of returned rows
+ 
+Candidate must know how to describe and demonstrate SQL Server SQL Functions
+COUNT Function: Return the count of an expression
+SUM Function: Return the sum of an expression
+MIN Function : Return the min of an expression
+MAX Function: Return the max of an expression
+AVG Function: Return the average of an expression
+ 
+Candidate must know how to describe and demonstrate SQL Server Data Types
+Data Types Data Types in SQL Server (Transact-SQL)
+ 
+Candidate must know how to describe and demonstrate String Functions
+ASCII
+CHAR
+CHARINDEX
+CONCAT
+Concat with +
+DATALENGTH
+LEFT
+LEN
+LOWER
+LTRIM
+NCHAR
+PATINDEX
+REPLACE
+RIGHT
+RTRIM
+SPACE
+STR
+STUFF
+SUBSTRING
+UPPER
+Numeric/Math Functions
+ABS
+AVG
+CEILING
+COUNT
+FLOOR
+MAX
+MIN
+RAND
+ROUND
+SIGN
+SUM
+Date/Time Functions
+CURRENT_TIMESTAMP
+DATEADD
+DATEDIFF
+DATENAME
+DATEPART
+DAY
+GETDATE
+GETUTCDATE
+MONTH
+YEAR
+Conversion Functions
+CAST
+CONVERT
+TRY_CAST
+TRY_CONVERT
+Configuration Functions
+@@VERSION
+Advanced Functions
+CASE
+COALESCE
+ 
+[3:03 PM] Logan Gregan
+https://www.techonthenet.com/sql_server/index.php
+SQL Server Tutorial
+SQL Server is a relational database technology developed by Microsoft. Transact-SQL is an extension of SQL that is used in SQL Server. Transact-SQL is closely integrated into the SQL language, yet ...

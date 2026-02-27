@@ -1,0 +1,816 @@
+AWSTemplateFormatVersion : '2010-09-09'
+Description: >
+  This template deploys a CodePipeline with its required resources.
+
+  The following stages are predefined in this template:
+  - Source
+  - UpdatePipeline
+  - BuildAndDeployFeatureStack (Feature Branch only)
+  - BuildAndPackage (Development Branch only)
+  - DeployDevelopment (Development Branch only)
+  - DeployQA (Development Branch only)
+  - DeployUserTest (Development Branch only)
+  - SendNotifications
+
+  To deploy this pipeline run the following command:
+  sam deploy -t codepipeline.yaml --config-file codepipelineconfig.toml --config-env Development
+
+Parameters:
+  #
+  #   ██████  ███████ ██████  ██       █████   ██████ ███████     ███    ███ ███████ 
+  #   ██   ██ ██      ██   ██ ██      ██   ██ ██      ██          ████  ████ ██      
+  #   ██████  █████   ██████  ██      ███████ ██      █████       ██ ████ ██ █████   
+  #   ██   ██ ██      ██      ██      ██   ██ ██      ██          ██  ██  ██ ██      
+  #   ██   ██ ███████ ██      ███████ ██   ██  ██████ ███████     ██      ██ ███████
+  #
+  # REPLACE ME with the appropriate values
+  #
+  SamTemplate:
+    # The template file for lambda/application that this pipeline will deploy (.yaml).
+    Type: String
+    Default: "template.yaml"
+  SamConfigTemplate:
+    # The config file for the resource that this pipeline will deploy (.toml).
+    Type: String
+    Default: "samconfig.toml"
+  CodeCommitRepositoryName:
+    # Your CodeCommit repository name, e.g. DemographicServices-Person-Development.
+    Type: String
+    Default: "Demographic.Employee"
+  FolderNameInS3Bucket:
+    # The name of the folder inside the S3 bucket in witch this pipeline is going to create artifacts and logs.
+    Type: String
+    Default: "Pipeline-Demographic-Employee/DeploymentArtifacts"
+  DevelopmentStackName:
+    # This is the name for the stack of e.g. the lambda that you are trying to deploy with this pipeline.
+    # E.g. AbsenceMgmt-Claims-Development
+    # Best practice is to use existing stack name.
+    Type: String
+    Default: "DemographicServices-Employee-Development-v2"
+  QAStackName:
+    # This is the name for the stack of e.g. the lambda that you are trying to deploy with this pipeline.
+    # E.g. AbsenceMgmt-Claims-QA
+    # Best practice is to use existing stack name.
+    Type: String
+    Default: "DemographicServices-Employee-QA-v2"
+  UserTestStackName:
+    # This is the name for the stack of e.g. the lambda that you are trying to deploy with this pipeline.
+    # E.g. AbsenceMgmt-Claims-UserTest
+    # Best practice is to use existing stack name.
+    Type: String
+    Default: "DemographicServices-Employee-UserTest-v2"
+  DevelopmentBranch:
+    # Your branch for this code pipeline, e.g. Development.
+    Type: String
+    Default: "Development"
+  ProdPipelineName:
+    # This is the pipeline name of the production pipeline. This name is used later for production deployments.
+    # The prod deployment lambda will use that name to identify the production pipeline and invoke it.
+    # E.g. AbsenceMgmtPipelineProd
+    Type: String
+    Default: "Pipeline-Demographic-Employee-PROD"
+  #
+  #   ██████  ███████ ██████  ██       █████   ██████ ███████     ███    ███ ███████     ███████ ████████  ██████  ██████  
+  #   ██   ██ ██      ██   ██ ██      ██   ██ ██      ██          ████  ████ ██          ██         ██    ██    ██ ██   ██ 
+  #   ██████  █████   ██████  ██      ███████ ██      █████       ██ ████ ██ █████       ███████    ██    ██    ██ ██████  
+  #   ██   ██ ██      ██      ██      ██   ██ ██      ██          ██  ██  ██ ██               ██    ██    ██    ██ ██      
+  #   ██   ██ ███████ ██      ███████ ██   ██  ██████ ███████     ██      ██ ███████     ███████    ██     ██████  ██        
+  #
+  # DON'T change any parameters below this line
+  # -------------------------------------------
+  #
+  EnvironmentName:
+    Type: String
+    Default: "Development"
+  GitProviderType:
+    Type: String
+    Default: "CodeCommit"
+  FeatureBranch:
+    # Your feature branch for this code pipeline. Only add this if you want to deploy to development environment
+    # from a feature branch. E.g. WCD-191-document-upload-fails
+    Type: String
+    Default: ""
+  # --- Development Parameters ---
+  DevelopmentRegion:
+    Type: String
+    Default: "us-east-1"
+  DevelopmentPipelineExecutionRole:
+    Type: String
+    Default: "arn:aws:iam::465929501399:role/pipeline-resources-developme-PipelineExecutionRole-KXCCTZ5XV0ZH"
+  DevelopmentCloudFormationExecutionRole:
+    Type: String
+    Default: "arn:aws:iam::465929501399:role/pipeline-resources-develo-CloudFormationExecutionR-KOAI72Q9EJ4K"
+  DevelopmentArtifactBucket:
+    Type: String
+    Default: "pipeline-resources-development-artifactsbucket-1l0al8zou9hs0"
+  DevelopmentArtifactBucketArn:
+    Type: String
+    Default: "arn:aws:s3:::pipeline-resources-development-artifactsbucket-1l0al8zou9hs0"
+  DevelopmentImageRepository:
+    Type: String
+    # If there are functions with "Image" PackageType in your template,
+    # Update the line below with image repository URL and add "--image-repository ${DEVELOPMENT_IMAGE_REPOSITORY}" to
+    # prod "sam package" and "sam deploy" commands in buildspec files (in pipeline/).
+    Default: ""
+  # --- QA Parameters ---
+  QARegion:
+    Type: String
+    Default: "us-east-1"
+  QAPipelineExecutionRole:
+    Type: String
+    Default: "arn:aws:iam::465929501399:role/pipeline-resources-qa-PipelineExecutionRole-7UC3W0DN3ZVB"
+  QACloudFormationExecutionRole:
+    Type: String
+    Default: "arn:aws:iam::465929501399:role/pipeline-resources-qa-CloudFormationExecutionRole-17C2IMQIVSTN8"
+  QAArtifactBucket:
+    Type: String
+    Default: "pipeline-resources-qa-artifactsbucket-1qppk52t70fga"
+  QAImageRepository:
+    Type: String
+    # If there are functions with "Image" PackageType in your template,
+    # Update the line below with image repository URL and add "--image-repository ${QA_IMAGE_REPOSITORY}" to
+    # prod "sam package" and "sam deploy" commands in buildspec files (in pipeline/).
+    Default: ""
+  # --- UserTest Parameters ---
+  UserTestRegion:
+    Type: String
+    Default: "us-east-1"
+  UserTestPipelineExecutionRole:
+    Type: String
+    Default: "arn:aws:iam::150314414996:role/pipeline-resources-usertest-PipelineExecutionRole-121QKMX08001Q"
+  UserTestCloudFormationExecutionExeRole:
+    Type: String
+    Default: "arn:aws:iam::150314414996:role/pipeline-resources-userte-CloudFormationExecutionR-19GIYYW2UZTGF"
+  UserTestArtifactBucket:
+    Type: String
+    Default: "pipeline-resources-usertest-artifactsbucket-tvp7gn0ca4yz"
+  UserTestImageRepository:
+    Type: String
+    # If there are functions with "Image" PackageType in your template,
+    # Update the line below with image repository URL and add "--image-repository ${USERTEST_IMAGE_REPOSITORY}" to
+    # prod "sam package" and "sam deploy" commands in buildspec files (in pipeline/).
+    Default: ""
+  # CodeStarConnectionArn and FeatureBranch are required for pipelines for feature branches
+  CodeStarConnectionArn:
+    Type: String
+    Default: ""
+
+Conditions:
+  IsDevelopmentBranchPipeline: !Equals [!Ref FeatureBranch, ""]
+  IsFeatureBranchPipeline: !Not [Condition: IsDevelopmentBranchPipeline]
+
+#
+#   ██████  ███████ ███████  ██████  ██    ██ ██████   ██████ ███████ ███████      ██████ ██       ██████  ██    ██ ██████  ██     ██  █████  ████████  ██████ ██   ██ 
+#   ██   ██ ██      ██      ██    ██ ██    ██ ██   ██ ██      ██      ██          ██      ██      ██    ██ ██    ██ ██   ██ ██     ██ ██   ██    ██    ██      ██   ██ 
+#   ██████  █████   ███████ ██    ██ ██    ██ ██████  ██      █████   ███████     ██      ██      ██    ██ ██    ██ ██   ██ ██  █  ██ ███████    ██    ██      ███████ 
+#   ██   ██ ██           ██ ██    ██ ██    ██ ██   ██ ██      ██           ██     ██      ██      ██    ██ ██    ██ ██   ██ ██ ███ ██ ██   ██    ██    ██      ██   ██ 
+#   ██   ██ ███████ ███████  ██████   ██████  ██   ██  ██████ ███████ ███████      ██████ ███████  ██████   ██████  ██████   ███ ███  ██   ██    ██     ██████ ██   ██ 
+#
+Resources:
+  CloudWatchEventRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          -
+            Effect: Allow
+            Principal:
+              Service:
+                - events.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        -
+          PolicyName: cwe-pipeline-execution
+          PolicyDocument:
+            Version: 2012-10-17
+            Statement:
+              -
+                Effect: Allow
+                Action: codepipeline:StartPipelineExecution
+                Resource: !Sub "arn:${AWS::Partition}:codepipeline:${AWS::Region}:${AWS::AccountId}:${Pipeline}"
+
+  CloudWatchEventRule:
+    Type: AWS::Events::Rule
+    Properties:
+      EventPattern:
+        source:
+          - aws.codecommit
+        detail-type:
+          - 'CodeCommit Repository State Change'
+        resources:
+          - !Sub "arn:${AWS::Partition}:codecommit:${AWS::Region}:${AWS::AccountId}:${CodeCommitRepositoryName}"
+        detail:
+          event:
+            - referenceCreated
+            - referenceUpdated
+          referenceType:
+            - branch
+          referenceName:
+            - !If [IsFeatureBranchPipeline, !Ref FeatureBranch, !Ref DevelopmentBranch]
+      Targets:
+        - Arn: !Sub "arn:${AWS::Partition}:codepipeline:${AWS::Region}:${AWS::AccountId}:${Pipeline}"
+          RoleArn: !GetAtt CloudWatchEventRole.Arn
+          Id: codepipeline-AppPipeline
+
+#   ██████  ██ ██████  ███████ ██      ██ ███    ██ ███████ 
+#   ██   ██ ██ ██   ██ ██      ██      ██ ████   ██ ██      
+#   ██████  ██ ██████  █████   ██      ██ ██ ██  ██ █████   
+#   ██      ██ ██      ██      ██      ██ ██  ██ ██ ██      
+#   ██      ██ ██      ███████ ███████ ██ ██   ████ ███████ 
+  Pipeline:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      ArtifactStore:
+        Location: !Ref DevelopmentArtifactBucket
+        Type: S3
+      RoleArn: !GetAtt CodePipelineExecutionRole.Arn
+      RestartExecutionOnUpdate: true
+      Stages:
+      
+        #   ███████  ██████  ██    ██ ██████   ██████ ███████     ███████ ████████  █████   ██████  ███████ 
+        #   ██      ██    ██ ██    ██ ██   ██ ██      ██          ██         ██    ██   ██ ██       ██      
+        #   ███████ ██    ██ ██    ██ ██████  ██      █████       ███████    ██    ███████ ██   ███ █████   
+        #        ██ ██    ██ ██    ██ ██   ██ ██      ██               ██    ██    ██   ██ ██    ██ ██      
+        #   ███████  ██████   ██████  ██   ██  ██████ ███████     ███████    ██    ██   ██  ██████  ███████ 
+        # --- Source Stage ---
+        - Name: Source
+          Actions:
+            - Name: SourceCodeRepo
+              ActionTypeId:
+                Category: Source
+                Owner: AWS
+                Provider: CodeCommit
+                Version: "1"
+              Configuration:
+                RepositoryName: !Ref CodeCommitRepositoryName
+                PollForSourceChanges: false
+                BranchName: !If [IsFeatureBranchPipeline, !Ref FeatureBranch, !Ref DevelopmentBranch]
+              OutputArtifacts:
+                - Name: SourceCodeAsZip
+              RunOrder: 1
+        
+        #   ██    ██ ██████  ██████   █████  ████████ ███████     ██████  ██ ██████  ███████ ██      ██ ███    ██ ███████     ███████ ████████  █████   ██████  ███████ 
+        #   ██    ██ ██   ██ ██   ██ ██   ██    ██    ██          ██   ██ ██ ██   ██ ██      ██      ██ ████   ██ ██          ██         ██    ██   ██ ██       ██      
+        #   ██    ██ ██████  ██   ██ ███████    ██    █████       ██████  ██ ██████  █████   ██      ██ ██ ██  ██ █████       ███████    ██    ███████ ██   ███ █████   
+        #   ██    ██ ██      ██   ██ ██   ██    ██    ██          ██      ██ ██      ██      ██      ██ ██  ██ ██ ██               ██    ██    ██   ██ ██    ██ ██      
+        #    ██████  ██      ██████  ██   ██    ██    ███████     ██      ██ ██      ███████ ███████ ██ ██   ████ ███████     ███████    ██    ██   ██  ██████  ███████                                                                                                                                                             
+        # --- UpdatePipeline Stage ---
+        - Name: UpdatePipeline
+          Actions:
+            - Name: CreateChangeSet
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: CloudFormation
+                Version: "1"
+              Configuration:
+                ActionMode: CHANGE_SET_REPLACE
+                RoleArn: !GetAtt PipelineStackCloudFormationExecutionRole.Arn
+                StackName: !Ref AWS::StackName
+                ChangeSetName: !Sub ${AWS::StackName}-ChangeSet
+                TemplatePath: SourceCodeAsZip::codepipeline.yaml
+                Capabilities: CAPABILITY_NAMED_IAM
+                ParameterOverrides: !Sub |
+                  {
+                    "FeatureBranch": "${FeatureBranch}",
+                    "CodeStarConnectionArn": "${CodeStarConnectionArn}"
+                  }
+              InputArtifacts:
+                - Name: SourceCodeAsZip
+              RunOrder: 1
+            - Name: ExecuteChangeSet
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: CloudFormation
+                Version: "1"
+              Configuration:
+                ActionMode: CHANGE_SET_EXECUTE
+                RoleArn: !GetAtt PipelineStackCloudFormationExecutionRole.Arn
+                StackName: !Ref AWS::StackName
+                ChangeSetName: !Sub ${AWS::StackName}-ChangeSet
+              OutputArtifacts:
+                - Name: !Sub ${AWS::StackName}ChangeSet
+              RunOrder: 2
+        
+        #   ██    ██ ███    ██ ██ ████████ ████████ ███████ ███████ ████████     ███████ ████████  █████   ██████  ███████ 
+        #   ██    ██ ████   ██ ██    ██       ██    ██      ██         ██        ██         ██    ██   ██ ██       ██      
+        #   ██    ██ ██ ██  ██ ██    ██       ██    █████   ███████    ██        ███████    ██    ███████ ██   ███ █████   
+        #   ██    ██ ██  ██ ██ ██    ██       ██    ██           ██    ██             ██    ██    ██   ██ ██    ██ ██      
+        #    ██████  ██   ████ ██    ██       ██    ███████ ███████    ██        ███████    ██    ██   ██  ██████  ███████ 
+        # --- UnitTest Stage ---
+#        - Name: UnitTest
+#          Actions:
+#            - Name: UnitTest
+#              ActionTypeId:
+#                Category: Build
+#                Owner: AWS
+#                Provider: CodeBuild
+#                Version: "1"
+#              Configuration:
+#                ProjectName: !Ref CodeBuildProjectUnitTest
+#              InputArtifacts:
+#                - Name: SourceCodeAsZip
+
+        #   ██████  ██    ██ ██ ██      ██████       █████  ███    ██ ██████      ██████   █████   ██████ ██   ██  █████   ██████  ███████     ███████ ████████  █████   ██████  ███████ 
+        #   ██   ██ ██    ██ ██ ██      ██   ██     ██   ██ ████   ██ ██   ██     ██   ██ ██   ██ ██      ██  ██  ██   ██ ██       ██          ██         ██    ██   ██ ██       ██      
+        #   ██████  ██    ██ ██ ██      ██   ██     ███████ ██ ██  ██ ██   ██     ██████  ███████ ██      █████   ███████ ██   ███ █████       ███████    ██    ███████ ██   ███ █████   
+        #   ██   ██ ██    ██ ██ ██      ██   ██     ██   ██ ██  ██ ██ ██   ██     ██      ██   ██ ██      ██  ██  ██   ██ ██    ██ ██               ██    ██    ██   ██ ██    ██ ██      
+        #   ██████   ██████  ██ ███████ ██████      ██   ██ ██   ████ ██████      ██      ██   ██  ██████ ██   ██ ██   ██  ██████  ███████     ███████    ██    ██   ██  ██████  ███████ 
+        # --- Build and Package Stage ---
+        - !If
+          - IsFeatureBranchPipeline
+          - Name: BuildAndDeployFeatureStack
+            Actions:
+              - Name: CodeBuild
+                ActionTypeId:
+                  Category: Build
+                  Owner: AWS
+                  Provider: CodeBuild
+                  Version: "1"
+                Configuration:
+                  ProjectName: !Ref CodeBuildProjectBuildAndDeployFeature
+                InputArtifacts:
+                  - Name: SourceCodeAsZip
+          - !Ref AWS::NoValue
+
+        - !If
+          - IsDevelopmentBranchPipeline
+          - Name: BuildAndPackage
+            Actions:
+              - Name: CodeBuild
+                ActionTypeId:
+                  Category: Build
+                  Owner: AWS
+                  Provider: CodeBuild
+                  Version: "1"
+                Configuration:
+                  ProjectName: !Ref CodeBuildProjectBuildAndPackage
+                InputArtifacts:
+                  - Name: SourceCodeAsZip
+                OutputArtifacts:
+                  - Name: BuildArtifactAsZip
+          - !Ref AWS::NoValue
+
+        #   ██████  ███████ ██████  ██       ██████  ██    ██ ███    ███ ███████ ███    ██ ████████     ███████ ████████  █████   ██████  ███████ 
+        #   ██   ██ ██      ██   ██ ██      ██    ██  ██  ██  ████  ████ ██      ████   ██    ██        ██         ██    ██   ██ ██       ██      
+        #   ██   ██ █████   ██████  ██      ██    ██   ████   ██ ████ ██ █████   ██ ██  ██    ██        ███████    ██    ███████ ██   ███ █████   
+        #   ██   ██ ██      ██      ██      ██    ██    ██    ██  ██  ██ ██      ██  ██ ██    ██             ██    ██    ██   ██ ██    ██ ██      
+        #   ██████  ███████ ██      ███████  ██████     ██    ██      ██ ███████ ██   ████    ██        ███████    ██    ██   ██  ██████  ███████
+        # --- Deployment Stage ---
+        - !If
+          - IsDevelopmentBranchPipeline
+          # ██████  ███████ ██    ██ ███████ ██       ██████  ██████  ███    ███ ███████ ███    ██ ████████ 
+          # ██   ██ ██      ██    ██ ██      ██      ██    ██ ██   ██ ████  ████ ██      ████   ██    ██    
+          # ██   ██ █████   ██    ██ █████   ██      ██    ██ ██████  ██ ████ ██ █████   ██ ██  ██    ██    
+          # ██   ██ ██       ██  ██  ██      ██      ██    ██ ██      ██  ██  ██ ██      ██  ██ ██    ██    
+          # ██████  ███████   ████   ███████ ███████  ██████  ██      ██      ██ ███████ ██   ████    ██    
+          # --- Development Deployment Stage ---
+          - Name: DeployDevelopment
+            Actions:
+              - Name: DeployDevelopment
+                ActionTypeId:
+                  Category: Build
+                  Owner: AWS
+                  Provider: CodeBuild
+                  Version: "1"
+                Configuration:
+                  ProjectName: !Ref CodeBuildProjectDeploy
+                  EnvironmentVariables: !Sub |
+                    [
+                      {"name": "ENV_TEMPLATE", "value": "packaged-development.yaml"},
+                      {"name": "ENV_REGION", "value": "${DevelopmentRegion}"},
+                      {"name": "ENV_STACK_NAME", "value": "${DevelopmentStackName}"},
+                      {"name": "ENV_PIPELINE_EXECUTION_ROLE", "value": "${DevelopmentPipelineExecutionRole}"},
+                      {"name": "ENV_CLOUDFORMATION_EXECUTION_ROLE", "value": "${DevelopmentCloudFormationExecutionRole}"},
+                      {"name": "ENV_BUCKET", "value": "${DevelopmentArtifactBucket}"},
+                      {"name": "ENV_BUCKET_FOLDER_NAME", "value": "${FolderNameInS3Bucket}"},
+                      {"name": "ENV_IMAGE_REPOSITORY", "value": "${DevelopmentImageRepository}"},
+                      {"name": "ENV_PARAMETER_OVERRIDE", "value": "EnvironmentName=\"Development\" RegionCode=\"us\" ApiVersion=\"v1\" EventDataStreamPolicy=\"arn:aws:iam::465929501399:policy/EventDataStreamPutEvents_Development\""}
+                    ]
+                InputArtifacts:
+                  - Name: BuildArtifactAsZip
+                RunOrder: 1
+              # Uncomment the following step for running the integration tests
+              # - Name: IntegrationTest
+              #   ActionTypeId:
+              #     Category: Build
+              #     Owner: AWS
+              #     Provider: CodeBuild
+              #     Version: "1"
+              #   Configuration:
+              #     ProjectName: !Ref CodeBuildProjectIntegrationTest
+              #   InputArtifacts:
+              #     - Name: SourceCodeAsZip
+              #   RunOrder: 2
+          - !Ref AWS::NoValue
+
+#        - !If
+#          - IsDevelopmentBranchPipeline
+#          #   ██████   █████  
+#          #  ██    ██ ██   ██ 
+#          #  ██    ██ ███████ 
+#          #  ██ ▄▄ ██ ██   ██ 
+#          #   ██████  ██   ██ 
+#          #      ▀▀           
+#          # --- QA Deployment Stage ---
+#          - Name: DeployQA
+#            Actions:
+#              - Name: DeployQA
+#                ActionTypeId:
+#                  Category: Build
+#                  Owner: AWS
+#                  Provider: CodeBuild
+#                  Version: "1"
+#                Configuration:
+#                  ProjectName: !Ref CodeBuildProjectDeploy
+#                  EnvironmentVariables: !Sub |
+#                    [
+#                      {"name": "ENV_TEMPLATE", "value": "packaged-qa.yaml"},
+#                      {"name": "ENV_REGION", "value": "${QARegion}"},
+#                      {"name": "ENV_STACK_NAME", "value": "${QAStackName}"},
+#                      {"name": "ENV_PIPELINE_EXECUTION_ROLE", "value": "${QAPipelineExecutionRole}"},
+#                      {"name": "ENV_CLOUDFORMATION_EXECUTION_ROLE", "value": "${QACloudFormationExecutionRole}"},
+#                      {"name": "ENV_BUCKET", "value": "${QAArtifactBucket}"},
+#                      {"name": "ENV_BUCKET_FOLDER_NAME", "value": "${FolderNameInS3Bucket}"},
+#                      {"name": "ENV_IMAGE_REPOSITORY", "value": "${QAImageRepository}"},
+#                      {"name": "ENV_PARAMETER_OVERRIDE", "value": "EnvironmentName=\"QA\" RegionCode=\"us\" ApiVersion=\"v1\" EventDataStreamPolicy=\"arn:aws:iam::465929501399:policy/EventDataStreamPutEvents_QA\""}
+#                    ]
+#                InputArtifacts:
+#                  - Name: BuildArtifactAsZip
+#                RunOrder: 1
+#          - !Ref AWS::NoValue
+
+#        - !If
+#          - IsDevelopmentBranchPipeline
+#          #   ██    ██ ███████ ███████ ██████  ████████ ███████ ███████ ████████ 
+#          #   ██    ██ ██      ██      ██   ██    ██    ██      ██         ██    
+#          #   ██    ██ ███████ █████   ██████     ██    █████   ███████    ██    
+#          #   ██    ██      ██ ██      ██   ██    ██    ██           ██    ██    
+#          #    ██████  ███████ ███████ ██   ██    ██    ███████ ███████    ██    
+#          # --- UserTest Deployment Stage ---
+#          - Name: DeployUserTest
+#            Actions:
+#              - Name: DeployUserTest
+#                ActionTypeId:
+#                  Category: Build
+#                  Owner: AWS
+#                  Provider: CodeBuild
+#                  Version: "1"
+#                RunOrder: 1
+#                Configuration:
+#                  ProjectName: !Ref CodeBuildProjectDeploy
+#                  EnvironmentVariables: !Sub |
+#                    [
+#                      {"name": "ENV_TEMPLATE", "value": "packaged-usertest.yaml"},
+#                      {"name": "ENV_REGION", "value": "${UserTestRegion}"},
+#                      {"name": "ENV_STACK_NAME", "value": "${UserTestStackName}"},
+#                      {"name": "ENV_PIPELINE_EXECUTION_ROLE", "value": "${UserTestPipelineExecutionRole}"},
+#                      {"name": "ENV_CLOUDFORMATION_EXECUTION_ROLE", "value": "${UserTestCloudFormationExecutionExeRole}"},
+#                      {"name": "ENV_BUCKET", "value": "${UserTestArtifactBucket}"},
+#                      {"name": "ENV_BUCKET_FOLDER_NAME", "value": "${FolderNameInS3Bucket}"},
+#                      {"name": "ENV_IMAGE_REPOSITORY", "value": "${UserTestImageRepository}"},
+#                      {"name": "ENV_PARAMETER_OVERRIDE", "value": "EnvironmentName=\"UserTest\" RegionCode=\"us\" ApiVersion=\"v1\" EventDataStreamPolicy=\"arn:aws:iam::150314414996:policy/EventDataStreamPutEvents_UserTest\""}
+#                    ]
+#                InputArtifacts:
+#                  - Name: BuildArtifactAsZip
+#          - !Ref AWS::NoValue
+
+        - !If
+          - IsDevelopmentBranchPipeline
+#   ███    ██  ██████  ████████ ██ ███████ ██  ██████  █████  ████████ ██  ██████  ███    ██ ███████ 
+#   ████   ██ ██    ██    ██    ██ ██      ██ ██      ██   ██    ██    ██ ██    ██ ████   ██ ██      
+#   ██ ██  ██ ██    ██    ██    ██ █████   ██ ██      ███████    ██    ██ ██    ██ ██ ██  ██ ███████ 
+#   ██  ██ ██ ██    ██    ██    ██ ██      ██ ██      ██   ██    ██    ██ ██    ██ ██  ██ ██      ██ 
+#   ██   ████  ██████     ██    ██ ██      ██  ██████ ██   ██    ██    ██  ██████  ██   ████ ███████ 
+          # --- Send Notifications Stage ---
+          - Name: SendNotifications
+            Actions:
+              # - Name: ManualApproval
+              #   ActionTypeId:
+              #     Category: Approval
+              #     Owner: AWS
+              #     Provider: Manual
+              #     Version: "1"
+              #   RunOrder: 1
+              - Name: InvokeNotificationsLambda
+                ActionTypeId:
+                  Category: Invoke 
+                  Owner: AWS
+                  Provider: Lambda
+                  Version: "1"
+                RunOrder: 2 # keeping run order as 2 in case manual approval is enabled
+                Configuration:
+                  FunctionName: "pipeline-notification-lam-PipelineDeploymentNotifi-JW0I2qYClshI"
+                  UserParameters: !Sub "{\"environment\":\"${EnvironmentName}\",\"repoName\":\"${CodeCommitRepositoryName}\",\"pipelineName\":\"${ProdPipelineName}\"}"
+          - !Ref AWS::NoValue
+
+  CodePipelineExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Action:
+              - "sts:AssumeRole"
+            Effect: Allow
+            Principal:
+              Service:
+                - codepipeline.amazonaws.com
+      Policies:
+        - PolicyName: CodePipelineAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "iam:PassRole"
+                Resource: "*"
+        - PolicyName: CodeCommitAccess
+          PolicyDocument:
+            Version: 2012-10-17
+            Statement:
+              - Effect: Allow
+                Action:
+                  - 'codecommit:CancelUploadArchive'
+                  - 'codecommit:GetBranch'
+                  - 'codecommit:GetCommit'
+                  - 'codecommit:GetUploadArchiveStatus'
+                  - 'codecommit:UploadArchive'
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:codecommit:${AWS::Region}:${AWS::AccountId}:${CodeCommitRepositoryName}"
+        - PolicyName: CodePipelineCodeAndS3Bucket
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Action:
+                  - s3:GetBucketAcl
+                  - s3:GetBucketLocation
+                Effect: Allow
+                Resource:
+                  Fn::Sub: ${DevelopmentArtifactBucketArn}
+              - Action:
+                  - "s3:GetObject"
+                  - "s3:GetObjectVersion"
+                  - "s3:PutObject"
+                Effect: Allow
+                Resource:
+                  Fn::Sub: ${DevelopmentArtifactBucketArn}/*
+        - PolicyName: CodePipelineCodeBuildAndCloudformationAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "codebuild:StartBuild"
+                  - "codebuild:BatchGetBuilds"
+                Resource:
+                  # Uncomment the line below to enable the unit-tests
+                  - !GetAtt CodeBuildProjectUnitTest.Arn
+                  - !If
+                    - IsFeatureBranchPipeline
+                    - !GetAtt CodeBuildProjectBuildAndDeployFeature.Arn
+                    - !Ref AWS::NoValue
+                  - !If
+                    - IsDevelopmentBranchPipeline
+                    - !GetAtt CodeBuildProjectBuildAndPackage.Arn
+                    - !Ref AWS::NoValue
+                  # Uncomment the following step for running the integration tests
+                  # - !If
+                  #   - IsDevelopmentBranchPipeline
+                  #   - !GetAtt CodeBuildProjectIntegrationTest.Arn
+                  #   - !Ref AWS::NoValue
+                  - !If
+                    - IsDevelopmentBranchPipeline
+                    - !GetAtt CodeBuildProjectDeploy.Arn
+                    - !Ref AWS::NoValue
+              - Effect: Allow
+                Action:
+                  - "cloudformation:CreateStack"
+                  - "cloudformation:DescribeStacks"
+                  - "cloudformation:DeleteStack"
+                  - "cloudformation:UpdateStack"
+                  - "cloudformation:CreateChangeSet"
+                  - "cloudformation:ExecuteChangeSet"
+                  - "cloudformation:DeleteChangeSet"
+                  - "cloudformation:DescribeChangeSet"
+                  - "cloudformation:SetStackPolicy"
+                  - "cloudformation:SetStackPolicy"
+                  - "cloudformation:ValidateTemplate"
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AWS::StackName}/*"
+        - PolicyName: LambdaAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "lambda:ListFunctions"
+                  - "lambda:InvokeFunction"
+                Resource: "*"
+  # PipelineStackCloudFormationExecutionRole is used for the pipeline to self mutate
+  PipelineStackCloudFormationExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          Action: "sts:AssumeRole"
+          Effect: Allow
+          Principal:
+            Service: cloudformation.amazonaws.com
+      Policies:
+        - PolicyName: GrantCloudFormationFullAccess
+          PolicyDocument:
+            Version: 2012-10-17
+            Statement:
+              - Effect: Allow
+                Action: '*'
+                Resource: '*'
+
+  #   ██████  ██████  ██████  ███████ ██████  ██    ██ ██ ██      ██████  
+  #  ██      ██    ██ ██   ██ ██      ██   ██ ██    ██ ██ ██      ██   ██ 
+  #  ██      ██    ██ ██   ██ █████   ██████  ██    ██ ██ ██      ██   ██ 
+  #  ██      ██    ██ ██   ██ ██      ██   ██ ██    ██ ██ ██      ██   ██ 
+  #   ██████  ██████  ██████  ███████ ██████   ██████  ██ ███████ ██████  
+  CodeBuildServiceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Tags:
+        - Key: Role
+          Value: aws-sam-pipeline-codebuild-service-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Action:
+              - "sts:AssumeRole"
+            Effect: Allow
+            Principal:
+              Service:
+                - codebuild.amazonaws.com
+      Policies:
+        - PolicyName: CodeBuildLogs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "logs:CreateLogGroup"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/*"
+        - PolicyName: CodeBuildArtifactsBucket
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "s3:GetObject"
+                  - "s3:GetObjectVersion"
+                  - "s3:PutObject"
+                Resource:
+                  - !Sub "${DevelopmentArtifactBucketArn}/*"
+        - PolicyName: AssumeStagePipExecutionRoles
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Action:
+                  - sts:AssumeRole
+                Effect: Allow
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/Role: pipeline-execution-role
+
+  # Uncomment and modify the following step for running the unit-tests
+  CodeBuildProjectUnitTest:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/amazonlinux2-x86_64-standard:4.0
+        EnvironmentVariables:
+          - Name: DEVELOPMENT_PIPELINE_EXECUTION_ROLE
+            Value: !Ref DevelopmentPipelineExecutionRole 
+      ServiceRole: !GetAtt CodeBuildServiceRole.Arn
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: pipeline/buildspec_unit_test.yml
+
+  CodeBuildProjectBuildAndDeployFeature:
+    Condition: IsFeatureBranchPipeline
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/amazonlinux2-x86_64-standard:4.0
+        PrivilegedMode: true
+        EnvironmentVariables:
+          - Name: SAM_TEMPLATE
+            Value: !Ref SamTemplate
+          - Name: SAM_CONFIG_TEMPLATE
+            Value: !Ref SamConfigTemplate
+          - Name: DEVELOPMENT_REGION
+            Value: !Ref DevelopmentRegion
+          - Name: DEVELOPMENT_PIPELINE_EXECUTION_ROLE
+            Value: !Ref DevelopmentPipelineExecutionRole
+          - Name: DEVELOPMENT_CLOUDFORMATION_EXECUTION_ROLE
+            Value: !Ref DevelopmentCloudFormationExecutionRole
+          - Name: DEVELOPMENT_ARTIFACT_BUCKET
+            Value: !Ref DevelopmentArtifactBucket
+          - Name: DEVELOPMENT_IMAGE_REPOSITORY
+            Value: !Ref DevelopmentImageRepository
+          - Name: FEATURE_BRANCH_NAME
+            Value: !Ref FeatureBranch
+          - Name: BUCKET_FOLDER_NAME
+            Value: !Ref FolderNameInS3Bucket
+      ServiceRole: !GetAtt CodeBuildServiceRole.Arn
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: pipeline/buildspec_feature.yml
+
+  CodeBuildProjectBuildAndPackage:
+    Condition: IsDevelopmentBranchPipeline
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_LARGE
+        Image: aws/codebuild/amazonlinux2-x86_64-standard:4.0
+        PrivilegedMode: true
+        EnvironmentVariables:
+          - Name: SAM_TEMPLATE
+            Value: !Ref SamTemplate
+          - Name: SAM_CONFIG_TEMPLATE
+            Value: !Ref SamConfigTemplate
+          - Name: DEVELOPMENT_REGION
+            Value: !Ref DevelopmentRegion
+          - Name: QA_REGION 
+            Value: !Ref QARegion
+          - Name: USERTEST_REGION
+            Value: !Ref UserTestRegion
+          - Name: DEVELOPMENT_PIPELINE_EXECUTION_ROLE
+            Value: !Ref DevelopmentPipelineExecutionRole
+          - Name: QA_PIPELINE_EXECUTION_ROLE
+            Value: !Ref QAPipelineExecutionRole
+          - Name: USERTEST_PIPELINE_EXECUTION_ROLE
+            Value: !Ref UserTestPipelineExecutionRole
+          - Name: DEVELOPMENT_ARTIFACT_BUCKET
+            Value: !Ref DevelopmentArtifactBucket
+          - Name: QA_ARTIFACT_BUCKET
+            Value: !Ref QAArtifactBucket
+          - Name: USERTEST_ARTIFACT_BUCKET
+            Value: !Ref UserTestArtifactBucket
+          - Name: DEVELOPMENT_IMAGE_REPOSITORY
+            Value: !Ref DevelopmentImageRepository
+          - Name: QA_IMAGE_REPOSITORY
+            Value: !Ref QAImageRepository
+          - Name: USERTEST_IMAGE_REPOSITORY
+            Value: !Ref UserTestImageRepository
+          - Name: BUCKET_FOLDER_NAME
+            Value: !Ref FolderNameInS3Bucket
+      ServiceRole: !GetAtt CodeBuildServiceRole.Arn
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: pipeline/buildspec_build_package.yml
+
+  # Uncomment and modify the following step for running the integration tests
+  # CodeBuildProjectIntegrationTest:
+  #   Condition: IsDevelopmentBranchPipeline
+  #   Type: AWS::CodeBuild::Project
+  #   Properties:
+  #     Artifacts:
+  #       Type: CODEPIPELINE
+  #     Environment:
+  #       Type: LINUX_CONTAINER
+  #       ComputeType: BUILD_GENERAL1_SMALL
+  #       Image: aws/codebuild/amazonlinux2-x86_64-standard:4.0
+  #     ServiceRole: !GetAtt CodeBuildServiceRole.Arn
+  #     Source:
+  #       Type: CODEPIPELINE
+  #       BuildSpec: pipeline/buildspec_integration_test.yml
+
+  CodeBuildProjectDeploy:
+    Condition: IsDevelopmentBranchPipeline
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/amazonlinux2-x86_64-standard:4.0
+      ServiceRole: !GetAtt CodeBuildServiceRole.Arn
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: pipeline/buildspec_deploy.yml
